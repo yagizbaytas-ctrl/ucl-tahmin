@@ -1159,7 +1159,7 @@ function applySaveResult(pid, changes, bonus, r) {
       if (S[mid]) P[mid] = S[mid]; else delete P[mid];     // kaydedilemeyen değeri ekranda bırakma
       return;
     }
-    const v = ver[c.id] || ver[mid];
+    const v = r.verified ? (ver[c.id] || ver[mid]) : c;   // eski sunucu (Code.gs güncellenmemiş): doğrulama yok, kabul et
     if (v && scoreEq(v, c)) {
       S[mid] = { home: v.home, away: v.away };
       if (st[mid] === 'err') delete st[mid];
@@ -1169,8 +1169,9 @@ function applySaveResult(pid, changes, bonus, r) {
     }
   });
   if (bonus) {
-    if (r.bonusSaved && r.verifiedBonus && bonusEq(r.verifiedBonus, bonus)) {
-      S.bonus = r.verifiedBonus; delete st.bonus;
+    const vb = r.verified ? r.verifiedBonus : bonus;
+    if (r.bonusSaved && vb && bonusEq(vb, bonus)) {
+      S.bonus = cleanBonusLocal(vb); delete st.bonus;
       if (dirty[pid] && bonusEq(P.bonus, bonus)) delete dirty[pid].bonus;
     } else if (r.bonusRejected) {
       if (dirty[pid]) delete dirty[pid].bonus;
