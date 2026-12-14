@@ -1411,6 +1411,7 @@ window.addEventListener('resize', syncHeaderHeight);
 // Aşağı kaydırınca başlık küçülür, ekranda maçlara daha çok yer kalır
 let headerCompact = false;
 window.addEventListener('scroll', () => {
+  if (lockedY !== null) return;   // pencere açıkken sayfa sabit; başlık boyu değişmesin
   const y = window.scrollY, want = headerCompact ? y > 8 : y > 70;
   if (want === headerCompact) return;
   headerCompact = want;
@@ -2333,12 +2334,23 @@ function adminLogout() {
 }
 function markAdmin() { document.getElementById('adminBtn').classList.toggle('on', !!adminPin); }
 
+/** Şifresini unutan oyuncuya yeni şifre verir. Yönetici şifresi artık oyuncu profillerini açmaz. */
+function adminResetPin(id) {
+  const p = players.find(x => x.id === id); if (!p || !adminPin) return;
+  const pin = (prompt(`${p.name} için yeni 4 haneli şifre:`) || '').trim();
+  if (!pin) return;
+  if (!/^\d{4}$/.test(pin)) { toast('Şifre 4 haneli rakam olmalı.'); return; }
+  call('resetPin', adminPin, id, pin).then(() => {
+    delete session[id]; toast(`${p.name} için yeni şifre kaydedildi. Kendisine ilet.`);
+  }).catch(e => toast(e.message || 'Şifre değiştirilemedi.'));
+}
+
 function renderAdmin() {
   document.getElementById('adminLoginPanel').style.display = adminPin ? 'none' : 'block';
   document.getElementById('adminArea').style.display = adminPin ? 'block' : 'none';
   if (!adminPin) return;
   document.getElementById('adminPlayers').innerHTML = players.map(p =>
-    `<div class="admin-player">${avatar(p, 30)}<span>${esc(p.name)}</span><button class="btn-mini" data-id="${esc(p.id)}" onclick="removePlayer(this.dataset.id, true)">Kaldır</button></div>`).join('') ||
+    `<div class="admin-player">${avatar(p, 30)}<span>${esc(p.name)}</span><button class="btn-mini" data-id="${esc(p.id)}" onclick="adminResetPin(this.dataset.id)">Şifre</button><button class="btn-mini" data-id="${esc(p.id)}" onclick="removePlayer(this.dataset.id, true)">Kaldır</button></div>`).join('') ||
     '<div class="empty-box" style="padding:10px">Oyuncu yok.</div>';
   renderAdminMatches();
   const ai = autoResults || {};
@@ -2930,12 +2942,13 @@ function statsMatches() {
   if (!list.length) return '<div class="ios-panel empty-box">Bu haftanın takımları henüz belli değil.</div>';
   return list.map(m => {
     const ac = actualScores[m.id], fin = hasScore(ac), locked = isLocked(m);
-    const d = dist[m.id] || { n: 0, c1: 0, c0: 0, c2: 0 };
-    const maj = majoritySide(m);
+    const d = (locked && dist[m.id]) || { n: 0, c1: 0, c0: 0, c2: 0 };
+    const maj = locked ? majoritySide(m) : null;
     const surprise = fin && maj && maj !== outcome(ac) && d.n >= 3;
     let html = `<div class="viz-card"><div class="mcard-head"><div class="vs">${flag(m.h)}<span lang="en">${esc(m.h)}</span> <span style="color:var(--silver-dim)">–</span> ${flag(m.a)}<span lang="en">${esc(m.a)}</span>${surprise ? '<span class="tag surprise">Sürpriz</span>' : ''}</div>
       <span class="sc">${fin ? ac.home + ' - ' + ac.away : esc(fmtDate(m.dateISO) + ' ' + (m.t || ''))}</span></div>`;
-    html += d.n ? `<div class="viz-sub" style="margin-bottom:6px">Grup ne diyor? · ${d.n} tahmin</div>${sideBar(d.c1, d.c0, d.c2)}` : '<div class="viz-sub">Henüz tahmin yok.</div>';
+    html += !locked ? '<div class="viz-sub">🔒 Tahminler ve “Grup ne diyor?” maç başlamadan 1 saat önce açılır.</div>'
+      : d.n ? `<div class="viz-sub" style="margin-bottom:6px">Grup ne diyor? · ${d.n} tahmin</div>${sideBar(d.c1, d.c0, d.c2)}` : '<div class="viz-sub">Bu maça tahmin yapılmamış.</div>';
     if (locked) {
       const freq = {};
       players.forEach(p => { const pr = predOf(p.id, m.id); if (hasScore(pr)) (freq[pr.home + '-' + pr.away] || (freq[pr.home + '-' + pr.away] = [])).push(p); });
@@ -2950,8 +2963,6 @@ function statsMatches() {
         if (n > 1 && ex + sd === 0) html += `<div class="report" style="border:none; padding-top:4px; margin-top:4px; color:#fda4af">🧠❌ Toplu Akıl İflası: bu maçta kimse puan alamadı!</div>`;
         else if (n > 2 && ex + sd === 1) html += `<div class="report" style="border:none; padding-top:4px; margin-top:4px; color:var(--ucl-cyan)">💸 Tek Başına Vurgun: sadece ${esc(scorer)} puan çıkardı!</div>`;
       }
-    } else if (!locked) {
-      html += `<div class="viz-sub" style="margin:10px 0 0">Kim ne dedi, maç başlamadan 1 saat önce açılır.</div>`;
     }
     return html + '</div>';
   }).join('');
