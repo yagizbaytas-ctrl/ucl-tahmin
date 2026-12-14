@@ -654,7 +654,7 @@ body.booting .tab-content{ display:none !important; }
       <h1 lang="en">Champions League</h1>
       <p>2026/27 · Tahmin Havuzu</p>
     </div>
-    <button class="icon-btn" id="adminBtn" onclick="switchMain('admin')" title="Yönetici girişi / paneli" aria-label="Yönetici girişi"><i class="admin-dot"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="icon-btn" id="adminBtn" onclick="toggleAdmin()" title="Yönetici paneli" aria-label="Yönetici paneli (aç/kapat)"><i class="admin-dot"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <div id="meSlot"></div>
   </div>
 </header>
@@ -3064,7 +3064,15 @@ function statsGroup() {
 }
 
 /* ===================== SEKMELER / TOAST ===================== */
+let prevTab = 'preds';
+/** Başlıktaki ⚙️: yönetici panelini açar; panel zaten açıksa önceki sekmeye döner. */
+function toggleAdmin() {
+  const inAdmin = document.getElementById('tab-admin').classList.contains('active');
+  switchMain(inAdmin ? (prevTab && prevTab !== 'admin' ? prevTab : 'preds') : 'admin');
+}
 function switchMain(tab) {
+  const cur = document.querySelector('.tab-content.active');
+  if (cur && cur.id !== 'tab-admin' && tab === 'admin') prevTab = cur.id.slice(4);
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.getElementById('adminBtn').classList.toggle('active', tab === 'admin');
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
