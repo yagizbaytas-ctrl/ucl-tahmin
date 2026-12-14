@@ -285,6 +285,11 @@ details.others[open] > summary::after{ content:"▴"; }
 .score-input-btn:active{ transform:scale(.96); }
 .score-input-btn:disabled{ opacity:.55; cursor:not-allowed; }
 .score-sep{ color:var(--silver-dim); font-weight:800; font-size:1.3rem; }
+/* Oynanmış maç: kutularda gerçek skor */
+.score-input-btn.final{ opacity:1; cursor:default; color:#fff; border-color:rgba(210,142,5,.55); background:linear-gradient(180deg, rgba(210,142,5,.18), rgba(210,142,5,.06)); }
+.score-inputs .ft-tag{ position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:.58rem; letter-spacing:1.5px; color:#d28e05; font-weight:700; white-space:nowrap; }
+.score-inputs.has-ft{ position:relative; }
+.result-strip .my-pred b.exact{ color:#d28e05; } .result-strip .my-pred b.side{ color:#338ced; } .result-strip .my-pred b.miss{ color:var(--silver-dim); text-decoration:line-through; }
 .result-strip{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--line-strong); font-size:.74rem; color:var(--silver); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .result-strip b{ color:#fff; font-family:var(--display); font-size:1rem; letter-spacing:.5px; }
 .puan-badge{ font-size:.7rem; font-weight:800; color:var(--navy-900); background:var(--ucl-cyan); padding:3px 9px; border-radius:999px; text-transform:none; white-space:nowrap; letter-spacing:.3px; }
@@ -1502,7 +1507,8 @@ function renderMatches() {
     else if (unsaved) badge = `<span class="unsaved-badge">Kaydedilmedi</span>`;
     else if (locked) badge = `<span class="locked-badge">🔒 Kilitli</span>`;
 
-    const post = (hasActual ? `<div class="result-strip"><span>Gerçek Skor: <b>${ac.home} - ${ac.away}</b></span><span>${distLine(m)}</span></div>` : '') +
+    const myCls = !(hasActual && hasScore(pr)) ? '' : (pr.home === ac.home && pr.away === ac.away) ? 'exact' : (outcome(pr) === outcome(ac) ? 'side' : 'miss');
+    const post = (hasActual ? `<div class="result-strip"><span class="my-pred">${hasScore(pr) ? `Tahminin: <b class="${myCls}">${pr.home} - ${pr.away}</b>` : 'Tahmin girmedin'}</span><span>${distLine(m)}</span></div>` : '') +
       (locked ? othersHtml(m, ac) : '');
 
     return `<div class="match-card ${unsaved ? 'unsaved' : ''}">
@@ -1512,11 +1518,13 @@ function renderMatches() {
       </div>
       <div class="scoreboard">
         <div class="sb-team">${crest(m.h, 'lg')}<div class="sb-name" lang="en">${esc(m.h)}</div></div>
-        <div class="score-inputs">
+        ${hasActual ? `<div class="score-inputs has-ft" aria-label="Maç sonucu ${ac.home} - ${ac.away}"><span class="ft-tag">MAÇ SONUCU</span>
+          <div class="score-input-btn final">${ac.home}</div><span class="score-sep">:</span><div class="score-input-btn final">${ac.away}</div>
+        </div>` : `<div class="score-inputs">
           <button class="score-input-btn" ${locked ? 'disabled' : ''} onclick="openWheel(${m.id}, 'home', 'user')">${isNum(pr.home) ? pr.home : '-'}</button>
           <span class="score-sep">:</span>
           <button class="score-input-btn" ${locked ? 'disabled' : ''} onclick="openWheel(${m.id}, 'away', 'user')">${isNum(pr.away) ? pr.away : '-'}</button>
-        </div>
+        </div>`}
         <div class="sb-team">${crest(m.a, 'lg')}<div class="sb-name" lang="en">${esc(m.a)}</div></div>
       </div>
       ${post}
