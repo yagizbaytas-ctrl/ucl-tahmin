@@ -478,6 +478,12 @@ details.others[open] > summary::after{ content:"▴"; }
 #toast.show{ opacity:1; top:90px; }
 .locked-box{ background:rgba(244,63,94,.1); border:1px solid rgba(244,63,94,.5); padding:10px; border-radius:12px; color:#fda4af; margin-bottom:12px; text-align:center; font-size:.85rem; font-weight:600; }
 .empty-box{ text-align:center; padding:30px; color:var(--silver-dim); font-size:.9rem; }
+/* Bildirim daveti */
+#pushBanner{ display:none; align-items:center; gap:10px; margin:0 0 12px; padding:10px 12px; border-radius:14px; border:1px solid rgba(51,140,237,.45); background:rgba(51,140,237,.12); font-size:.82rem; color:var(--silver); }
+#pushBanner.show{ display:flex; }
+#pushBanner .txt{ flex:1; line-height:1.35; }
+#pushBanner .go{ background:#338ced; color:#fff; border:none; border-radius:10px; padding:8px 12px; font-family:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
+#pushBanner .x{ background:none; border:none; color:var(--silver-dim); font-size:1.1rem; cursor:pointer; padding:4px; }
 /* Açılış yükleniyor ekranı (sayfa yenilenince boş ekran yerine) */
 #bootLoader{ display:none; flex-direction:column; align-items:center; gap:14px; padding:70px 20px; color:var(--silver-dim); font-size:.9rem; text-align:center; }
 body.booting #bootLoader{ display:flex; }
@@ -526,6 +532,7 @@ body.booting .tab-content{ display:none !important; }
 <div class="container">
   <div id="bootLoader"><div class="spinner"></div><div id="bootMsg">Veriler yükleniyor...</div></div>
   <div class="tab-content active" id="tab-preds">
+    <div id="pushBanner"></div>
     <div id="predsWeekNav"></div>
     <div class="week-tools" id="weekTools" style="display:none;">
       <div class="wk-progress"><div class="bar"><i id="progressFill" style="width:0%"></i></div><div class="txt" id="progressText"></div></div>
@@ -1018,6 +1025,87 @@ new MutationObserver(scheduleFit).observe(document.documentElement, { childList:
 window.addEventListener('resize', scheduleFit);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
 
+/* ===================== MAÇ HATIRLATMA BİLDİRİMLERİ (OneSignal) =====================
+   Sadece GitHub Pages'teki ana ekran uygulamasında çalışır. Sunucu her saat grubu için
+   maçlardan 1,5 saat önce tek bir bildirim yollar. App ID config.js içindedir. */
+const OS_APP_ID = (!HAS_GAS && /^[0-9a-f-]{36}$/i.test(window.UCL_ONESIGNAL_APP_ID || '')) ? window.UCL_ONESIGNAL_APP_ID : '';
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let pushState = 'na';   // na: desteklenmiyor | home: önce ana ekrana eklenmeli | off | on | denied | loading
+
+function initPush() {
+  if (!OS_APP_ID) return;
+  if (IS_IOS && !IS_STANDALONE) { pushState = 'home'; return renderPushBanner(); }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+  pushState = 'loading';
+  const base = location.pathname.replace(/[^/]*$/, '');      // örn. /ucl-tahmin/
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async OS => {
+    try {
+      await OS.init({ appId: OS_APP_ID, serviceWorkerPath: base.slice(1) + 'OneSignalSDKWorker.js',
+        serviceWorkerParam: { scope: base }, notifyButton: { enable: false }, autoResubscribe: true });
+      window.__os = OS;
+      OS.User.PushSubscription.addEventListener('change', updatePushState);
+      updatePushState();
+    } catch (e) { pushState = 'na'; renderPushBanner(); }
+  });
+  const sc = document.createElement('script');
+  sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.defer = true;
+  sc.onerror = () => { pushState = 'na'; renderPushBanner(); };
+  document.head.appendChild(sc);
+}
+function updatePushState() {
+  const OS = window.__os;
+  if (!OS) return;
+  pushState = Notification.permission === 'denied' ? 'denied' : (OS.User.PushSubscription.optedIn ? 'on' : 'off');
+  renderPushBanner();
+}
+function pushDismissed() { try { return localStorage.getItem('ucl_push_dismiss') === '1'; } catch (e) { return false; } }
+function dismissPush() { try { localStorage.setItem('ucl_push_dismiss', '1'); } catch (e) {} renderPushBanner(); }
+function renderPushBanner() {
+  const el = document.getElementById('pushBanner');
+  if (!el) return;
+  const show = !pushDismissed() && (pushState === 'off' || pushState === 'home');
+  el.classList.toggle('show', show);
+  if (!show) { el.innerHTML = ''; return; }
+  el.innerHTML = pushState === 'home'
+    ? `<span class="txt">🔔 Maçlardan önce hatırlatma almak için uygulamayı ana ekrana ekle.</span><button class="go" onclick="showHomeHelp()">Nasıl?</button><button class="x" aria-label="Kapat" onclick="dismissPush()">✕</button>`
+    : `<span class="txt">🔔 Maçlar başlamadan 1,5 saat önce hatırlatma ister misin?</span><button class="go" onclick="togglePush()">Aç</button><button class="x" aria-label="Kapat" onclick="dismissPush()">✕</button>`;
+}
+function pushMenuItem() {
+  if (!OS_APP_ID || pushState === 'na') return '';
+  const on = pushState === 'on';
+  return `<button class="menu-item" onclick="togglePush()"><span class="ic">${on ? '🔕' : '🔔'}</span>${on ? 'Maç hatırlatmalarını kapat' : 'Maç hatırlatmalarını aç'}</button>`;
+}
+function showHomeHelp() {
+  openSheet(`<div class="sheet-head"><h3>🔔 Hatırlatmaları açmak için</h3></div>
+    <ol style="line-height:1.7;padding-left:20px;color:var(--silver);font-size:.92rem">
+      <li>Safari'nin altındaki <b>Paylaş</b> simgesine dokun (kare ve yukarı ok).</li>
+      <li><b>Ana Ekrana Ekle</b> → <b>Ekle</b> de.</li>
+      <li>Ana ekrandaki <b>UCL Tahmin</b> simgesinden aç.</li>
+      <li>Çıkan "Hatırlatma ister misin?" kutusunda <b>Aç</b>'a dokun ve izin ver.</li>
+    </ol>
+    <button class="btn-primary" onclick="closeSheet()">Tamam</button>`);
+}
+async function togglePush() {
+  if (pushState === 'home') return showHomeHelp();
+  const OS = window.__os;
+  if (!OS) return toast('Bildirim servisi yükleniyor, birkaç saniye sonra tekrar dene.');
+  if (pushState === 'denied') return toast('Bildirim izni kapalı. iPhone Ayarlar → Bildirimler → UCL Tahmin bölümünden açabilirsin.');
+  closeSheet();
+  try {
+    if (pushState === 'on') {
+      await OS.User.PushSubscription.optOut();
+      toast('Maç hatırlatmaları kapatıldı.');
+    } else {
+      if (!OS.Notifications.permission) await OS.Notifications.requestPermission();
+      if (OS.Notifications.permission) { await OS.User.PushSubscription.optIn(); toast('🔔 Maç hatırlatmaları açıldı!'); }
+      else toast('İzin verilmedi. İstersen profil menüsünden tekrar açabilirsin.');
+    }
+  } catch (e) { toast('Bildirim ayarlanamadı: ' + e.message); }
+  updatePushState();
+}
+
 const isAuthError = e => /Şifre hatalı|Oyuncu bulunamadı/.test(String((e && e.message) || e));
 let booted = false;
 
@@ -1032,6 +1120,7 @@ window.addEventListener('load', () => {
     return;
   }
   boot();
+  initPush();
 });
 
 /** Açılış: ortak veri ve oyuncunun kendi tahminleri AYNI ANDA istenir (yenilemede bekleme yarıya iner). */
@@ -1280,6 +1369,7 @@ function openMe() {
       <button class="menu-item" onclick="openBadges(activePlayer)"><span class="ic">🏅</span>Rozetlerim</button>
       <button class="menu-item" onclick="closeSheet(); openWho();"><span class="ic">👥</span>Başka oyuncuya geç</button>
       <button class="menu-item" onclick="logout()"><span class="ic">↩</span>Çıkış yap</button>
+      ${pushMenuItem()}
       <button class="menu-item" onclick="closeSheet(); switchMain('admin');"><span class="ic">🔐</span>Yönetici girişi</button>
       <div class="menu-sep"></div>
       <button class="menu-item danger" onclick="removePlayer('${esc(p.id)}')"><span class="ic">✕</span>Profilimi sil</button>
