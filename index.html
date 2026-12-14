@@ -484,6 +484,47 @@ details.others[open] > summary::after{ content:"▴"; }
 .save-fab.show{ opacity:1; visibility:visible; transform:translate(-50%,0); }
 .save-fab:disabled{ opacity:.7; cursor:wait; }
 .save-status{ display:none; }
+.save-pill{ position:fixed; left:50%; bottom:calc(78px + env(safe-area-inset-bottom,0px)); transform:translate(-50%, 12px); z-index:9997;
+  background:rgba(8,14,40,.94); color:#e2e8f0; border:1px solid var(--line-strong); border-radius:999px; padding:8px 14px;
+  font-size:.78rem; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:8px; opacity:0; visibility:hidden; pointer-events:none;
+  transition:.25s cubic-bezier(.2,.8,.2,1); box-shadow:0 8px 24px rgba(0,0,0,.45); max-width:calc(100% - 24px); }
+.save-pill.show{ opacity:1; visibility:visible; transform:translate(-50%,0); pointer-events:auto; }
+.save-pill.up{ bottom:calc(136px + env(safe-area-inset-bottom,0px)); }
+.save-pill.ok{ border-color:rgba(52,211,153,.6); color:#a7f3d0; }
+.save-pill.err{ border-color:rgba(251,191,36,.7); color:#fde68a; white-space:normal; }
+.save-pill b{ color:#fff; letter-spacing:.5px; }
+.save-pill button, .last-save button{ background:rgba(255,255,255,.1); color:#fff; border:1px solid var(--line-strong); border-radius:999px; padding:6px 12px; font:inherit; font-size:.75rem; min-height:32px; cursor:pointer; }
+.spin-dot{ width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.25); border-top-color:var(--ucl-cyan); display:inline-block; animation:spin .8s linear infinite; flex:none; }
+.last-save{ display:flex; align-items:center; gap:8px; font-size:.75rem; color:var(--silver); margin:0 2px 12px; min-height:32px; }
+.last-save button{ margin-left:auto; }
+.ls-dot{ width:8px; height:8px; border-radius:50%; background:#34d399; flex:none; }
+.ls-dot.busy{ background:var(--ios-orange); }
+.saved-badge{ font-size:.65rem; color:#6ee7b7; background:rgba(52,211,153,.1); padding:3px 8px; border-radius:999px; border:1px solid rgba(52,211,153,.35); white-space:nowrap; text-transform:none; }
+.unsaved-badge.err{ color:#fde68a; border-color:rgba(251,191,36,.8); }
+.bonus-save-line{ font-size:.75rem; min-height:0; margin-bottom:6px; text-align:right; }
+.bonus-save-line:empty{ display:none; }
+.bonus-save-line.ok{ color:#6ee7b7; } .bonus-save-line.busy{ color:var(--ios-orange); } .bonus-save-line.err{ color:#fde68a; }
+.saved-loading{ display:flex; justify-content:center; padding:30px; }
+.saved-loading .spin-dot{ width:28px; height:28px; border-width:3px; }
+.sv-top{ display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+.sv-sel{ flex:1; background:rgba(255,255,255,.06); color:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:10px; font:inherit; min-height:44px; }
+.sv-sum{ font-weight:800; font-size:1rem; padding:8px 12px; border-radius:12px; background:rgba(251,191,36,.12); color:#fde68a; }
+.sv-sum.ok{ background:rgba(52,211,153,.12); color:#6ee7b7; }
+.sv-diff{ background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.5); color:#fde68a; border-radius:12px; padding:10px; font-size:.82rem; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; }
+.sv-list{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:14px; }
+.sv-row{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.85rem; }
+.sv-row:last-child{ border-bottom:0; }
+.sv-ic{ width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; flex:none; }
+.sv-ic.ok{ background:rgba(52,211,153,.18); color:#6ee7b7; } .sv-ic.warn{ background:rgba(251,191,36,.2); color:#fde68a; } .sv-ic.none{ background:rgba(255,255,255,.06); color:var(--silver-dim); }
+.sv-teams{ flex:1; font-weight:700; letter-spacing:.3px; } .sv-teams i{ color:var(--silver-dim); font-style:normal; }
+.sv-val{ font-weight:800; color:#fff; text-align:right; display:flex; flex-direction:column; align-items:flex-end; }
+.sv-val small{ font-weight:600; color:#fde68a; font-size:.7rem; }
+.sv-at{ width:76px; text-align:right; font-size:.7rem; color:var(--silver-dim); }
+.sv-h{ font-size:.75rem; text-transform:uppercase; letter-spacing:1px; color:var(--silver); margin:4px 2px 8px; font-weight:700; }
+.sv-rec{ display:flex; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.8rem; color:var(--silver); }
+.sv-rec:last-child{ border-bottom:0; } .sv-rec b{ color:#fff; letter-spacing:.5px; } .sv-rec span:last-child{ margin-left:auto; }
+.sv-empty{ padding:12px; font-size:.8rem; color:var(--silver-dim); }
+.sv-note{ font-size:.72rem; color:var(--silver-dim); line-height:1.5; margin:0 2px 8px; }
 
 #toast{ position:fixed; top:80px; left:50%; transform:translateX(-50%); background:#fff; color:var(--navy-800); padding:10px 20px; border-radius:999px; font-weight:700; font-size:.85rem; opacity:0; transition:all .3s; z-index:30000; pointer-events:none; box-shadow:0 10px 25px rgba(0,0,0,.4); text-align:center; max-width:90%; }
 #toast.show{ opacity:1; top:90px; }
@@ -656,6 +697,7 @@ body.booting .tab-content{ display:none !important; }
 
 <button class="save-fab" id="btnSave" onclick="saveToCloud()">Kaydet</button>
 <div class="save-status" id="saveStatus">Yükleniyor...</div>
+<div class="save-pill" id="savePill" role="status" aria-live="polite"></div>
 <nav class="bottom-nav"><div class="bottom-nav-inner"><button class="nav-btn active" data-tab="preds" onclick="switchMain('preds')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10l-5 0M18 20l-3-5.5M6 20l3-5.5M3 10h5"/></svg><span>Tahmin</span></button><button class="nav-btn" data-tab="bonus" onclick="switchMain('bonus')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Bonus</span></button><button class="nav-btn" data-tab="lb" onclick="switchMain('lb')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Sıralama</span></button><button class="nav-btn" data-tab="duel" onclick="switchMain('duel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg><span>Düello</span></button><button class="nav-btn" data-tab="stats" onclick="switchMain('stats')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>İstatistik</span></button></div></nav>
 <div id="toast"></div>
 <div id="vizTip"></div>
@@ -771,7 +813,7 @@ async function apiCall(fn, args) {
   let res;
   try {
     // text/plain: tarayıcı ön kontrol (CORS preflight) yapmaz, Apps Script doğrudan yanıtlar
-    res = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) });
+    res = await fetch(API_URL, { method: 'POST', redirect: 'follow', keepalive: fn === 'savePredictions' && document.hidden, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) });
   } catch (e) { throw new Error('İnternet bağlantısı yok gibi görünüyor.'); }
   let j;
   try { j = await res.json(); } catch (e) { throw new Error('Sunucudan beklenmeyen yanıt (dağıtım erişimi "Herkes" olmalı).'); }
@@ -977,20 +1019,217 @@ function adminDirtyCount() {
   return Object.keys(adminDirty.scores).length + Object.keys(adminDirty.teams).length +
          Object.keys(adminDirty.meta).length + (adminDirty.bonus ? 1 : 0);
 }
-function markDirty(pid, key) { (dirty[pid] || (dirty[pid] = {}))[key] = true; refreshStatus(); }
+function markDirty(pid, key) {
+  (dirty[pid] || (dirty[pid] = {}))[key] = true;
+  if (saveState[pid]) delete saveState[pid][key];
+  writeDraft(pid);
+  refreshStatus();
+  scheduleAutosave(key === 'bonus' ? 2000 : 1200);
+}
 
 function setStatus(text, cls) {
   const el = document.getElementById('saveStatus');
   el.textContent = text;
   el.className = 'save-status' + (cls ? ' ' + cls : '');
 }
+/** Kaydet butonu artık sadece yönetici değişiklikleri için; oyuncu tahminleri otomatik kaydedilir. */
 function refreshStatus() {
-  const n = dirtyCount();
-  if (n) setStatus(`● ${n} değişiklik kaydedilmedi`, 'warn');
-  else setStatus('● Bağlı');
+  const n = adminPin ? adminDirtyCount() : 0;
   const b = document.getElementById('btnSave');
-  if (!saving) b.textContent = n === 1 ? '💾 1 değişikliği kaydet' : `💾 ${n} değişikliği kaydet`;
+  if (!saving) b.textContent = n === 1 ? '💾 1 sonucu kaydet' : `💾 ${n} değişikliği kaydet`;
   b.classList.toggle('show', n > 0 || saving);
+  renderSavePill();
+}
+
+/* ===================== OTOMATİK KAYIT =====================
+ * Her değişiklik telefonda taslak olarak saklanır (uygulama kapansa da kaybolmaz), kısa bir bekleme sonrası
+ * sunucuya gönderilir. Sunucu yazdığı satırları tablodan geri okuyup döndürür; karttaki ✓ ancak tablodaki
+ * değer telefondakiyle aynıysa görünür. Aynı anda tek kayıt yapılır, hata olursa artan aralıklarla tekrar denenir.
+ */
+let serverPreds = {};       // oyuncuId -> {macId: {home, away}, bonus: {...}}  (tabloda olduğu bilinen değerler)
+let saveState = {};         // oyuncuId -> {macId|'bonus': 'err' | 'locked'}
+let lastReceipt = null;     // {id, at}
+let autoTimer = null, autoRunning = false, autoAgain = false, retryN = 0, retryAt = 0, saveErr = '';
+const RETRY_SEC = [5, 15, 30, 60];
+const scoreEq = (a, b) => ((a && isNum(a.home)) ? a.home : null) === ((b && isNum(b.home)) ? b.home : null) &&
+                          ((a && isNum(a.away)) ? a.away : null) === ((b && isNum(b.away)) ? b.away : null);
+function cleanBonusLocal(src) {
+  src = src || {};
+  const b = emptyBonus();
+  ['champion', 'leagueWinner'].forEach(k => { if (TEAMS[src[k]]) b[k] = src[k]; });
+  ['fbStage', 'gsStage'].forEach(k => { if (STAGES.indexOf(src[k]) >= 0) b[k] = src[k]; });
+  ['topScorer', 'topAssister'].forEach(k => { b[k] = String(src[k] || '').trim().replace(/\s+/g, ' ').slice(0, 40); });
+  return b;
+}
+const bonusEq = (a, b) => JSON.stringify(cleanBonusLocal(a)) === JSON.stringify(cleanBonusLocal(b));
+
+function draftKey(pid) { return 'ucl_draft_' + pid; }
+function readDraft(pid) { try { return JSON.parse(localStorage.getItem(draftKey(pid))) || {}; } catch (e) { return {}; } }
+function writeDraft(pid) {
+  const d = dirty[pid] || {}, P = predictions[pid] || {}, out = {};
+  Object.keys(d).forEach(k => { if (k === 'bonus') out.bonus = P.bonus; else if (P[k]) out[k] = P[k]; });
+  try { if (Object.keys(out).length) localStorage.setItem(draftKey(pid), JSON.stringify(out)); else localStorage.removeItem(draftKey(pid)); } catch (e) {}
+}
+
+/** Sunucudan gelen değerlerle telefondaki taslağı karşılaştırır; kaydedilmemiş olanları geri yükler. */
+function applyDraft(pid) {
+  const dr = readDraft(pid), P = predictions[pid], S = serverPreds[pid] || {};
+  let restored = 0, dropped = 0;
+  Object.keys(dr).forEach(k => {
+    if (k === 'bonus') {
+      if (nowMs() >= bonusDeadline) { dropped++; return; }
+      if (!bonusEq(dr.bonus, S.bonus)) { P.bonus = Object.assign(emptyBonus(), dr.bonus); (dirty[pid] || (dirty[pid] = {})).bonus = true; restored++; }
+      return;
+    }
+    const m = MATCH_BY_ID[k];
+    if (!m || isLocked(m)) { dropped++; return; }
+    if (!scoreEq(dr[k], S[k])) { P[k] = dr[k]; (dirty[pid] || (dirty[pid] = {}))[k] = true; restored++; }
+  });
+  writeDraft(pid);
+  if (restored) {
+    setTimeout(() => toast(`Telefonda kaydedilmemiş ${restored} tahmin bulundu, kaydediliyor...`), 300);
+    scheduleAutosave(800);
+  } else if (dropped) {
+    setTimeout(() => toast(`Kaydedilemeden kilitlenen ${dropped} taslak tahmin vardı.`), 300);
+  }
+}
+
+function scheduleAutosave(ms) {
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(runAutosave, ms);
+}
+function pendingPlayers() {
+  return Object.keys(dirty).filter(pid => session[pid] !== undefined && Object.keys(dirty[pid]).length);
+}
+function pendingCount() {
+  let n = 0;
+  pendingPlayers().forEach(pid => n += Object.keys(dirty[pid]).length);
+  return n;
+}
+
+async function runAutosave() {
+  clearTimeout(autoTimer);
+  if (autoRunning) { autoAgain = true; return; }
+  const pids = pendingPlayers();
+  if (!pids.length) { renderSavePill(); return; }
+  autoRunning = true; saveErr = ''; renderSavePill();
+  let failed = null;
+  for (const pid of pids) {
+    const d = dirty[pid], P = predictions[pid] || {};
+    const mids = Object.keys(d).filter(k => k !== 'bonus');
+    const changes = mids.map(mid => ({ id: +mid, home: P[mid] ? P[mid].home : null, away: P[mid] ? P[mid].away : null }));
+    const bonus = d.bonus ? Object.assign({}, P.bonus) : null;
+    try {
+      const r = await call('savePredictions', pid, session[pid], changes, bonus);
+      applySaveResult(pid, changes, bonus, r);
+    } catch (e) {
+      failed = e;
+      if (isAuthError(e)) { saveErr = 'Şifre doğrulanamadı, tekrar giriş yap.'; break; }
+    }
+  }
+  autoRunning = false;
+  if (failed && !isAuthError(failed)) {
+    const sec = RETRY_SEC[Math.min(retryN, RETRY_SEC.length - 1)];
+    retryN++; retryAt = Date.now() + sec * 1000;
+    saveErr = failed.message || 'Bağlantı hatası';
+    pids.forEach(pid => Object.keys(dirty[pid] || {}).forEach(k => (saveState[pid] || (saveState[pid] = {}))[k] = 'err'));
+    scheduleAutosave(sec * 1000);
+  } else if (!failed) {
+    retryN = 0; retryAt = 0;
+    if (autoAgain || pendingCount()) { autoAgain = false; scheduleAutosave(400); }
+  }
+  autoAgain = false;
+  refreshStatus();
+  if (booted) { renderMatches(); renderBonusStatus(); }
+}
+
+/** Sunucu cevabını işler: sadece tablodan geri okunan değer, gönderilen VE ekrandaki değerle aynıysa "kaydedildi" sayılır. */
+function applySaveResult(pid, changes, bonus, r) {
+  const P = predictions[pid] || {}, S = serverPreds[pid] || (serverPreds[pid] = {});
+  const st = saveState[pid] || (saveState[pid] = {});
+  const ver = r.verified || {};
+  const rej = {};
+  (r.rejected || []).forEach(x => rej[x.id] = x.reason);
+  let lockedN = 0;
+  changes.forEach(c => {
+    const mid = String(c.id);
+    if (rej[c.id]) {
+      st[mid] = 'locked'; lockedN++;
+      if (dirty[pid]) delete dirty[pid][mid];
+      if (S[mid]) P[mid] = S[mid]; else delete P[mid];     // kaydedilemeyen değeri ekranda bırakma
+      return;
+    }
+    const v = ver[c.id] || ver[mid];
+    if (v && scoreEq(v, c)) {
+      S[mid] = { home: v.home, away: v.away };
+      if (st[mid] === 'err') delete st[mid];
+      if (dirty[pid] && scoreEq(P[mid], c)) delete dirty[pid][mid];   // kayıt sırasında değiştiyse kirli kalır
+    } else {
+      st[mid] = 'err';    // tabloda farklı/eksik: tekrar denenecek
+    }
+  });
+  if (bonus) {
+    if (r.bonusSaved && r.verifiedBonus && bonusEq(r.verifiedBonus, bonus)) {
+      S.bonus = r.verifiedBonus; delete st.bonus;
+      if (dirty[pid] && bonusEq(P.bonus, bonus)) delete dirty[pid].bonus;
+    } else if (r.bonusRejected) {
+      if (dirty[pid]) delete dirty[pid].bonus;
+      if (S.bonus) P.bonus = Object.assign(emptyBonus(), S.bonus);
+      st.bonus = 'locked';
+      toast('Bonus tahminleri kilitlendi, son değişiklik kaydedilemedi.');
+    } else st.bonus = 'err';
+  }
+  if (dirty[pid] && !Object.keys(dirty[pid]).length) delete dirty[pid];
+  writeDraft(pid);
+  if (r.receipt) lastReceipt = { id: r.receipt, at: r.at || new Date().toISOString(), pid: pid };
+  if (lockedN) toast(`${lockedN} tahmin kaydedilemedi: maç kilitlendi 🔒`);
+  const errs = Object.keys(st).filter(k => st[k] === 'err');
+  if (errs.length) throw new Error('Tabloya yazılan değer doğrulanamadı');
+}
+
+function hhmm(iso) { const d = new Date(iso); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+let pillHideTimer = null;
+function renderSavePill() {
+  const el = document.getElementById('savePill');
+  if (!el) return;
+  const n = pendingCount();
+  let html = '', cls = '';
+  if (saveErr && n) {
+    const left = retryAt ? Math.max(0, Math.round((retryAt - Date.now()) / 1000)) : 0;
+    html = `⚠ ${n} tahmin kaydedilemedi · ${left ? 'tekrar deneniyor' : 'bekliyor'} <button onclick="retryNow()">Şimdi dene</button>`;
+    cls = 'err';
+  } else if (autoRunning || n) {
+    html = `<span class="spin-dot"></span> Kaydediliyor${n > 1 ? ` (${n})` : ''}…`;
+    cls = 'busy';
+  } else if (lastReceipt && Date.now() - new Date(lastReceipt.at).getTime() < 6000) {
+    html = `✓ Tabloya kaydedildi ${hhmm(lastReceipt.at)} · <b>${esc(lastReceipt.id)}</b>`;
+    cls = 'ok';
+    clearTimeout(pillHideTimer);
+    pillHideTimer = setTimeout(renderSavePill, 6200);
+  }
+  el.innerHTML = html;
+  el.className = 'save-pill' + (html ? ' show ' + cls : '') + (document.getElementById('btnSave').classList.contains('show') ? ' up' : '');
+  const last = document.getElementById('lastSaveLine');
+  if (last) last.innerHTML = lastSaveLineHtml();
+}
+function lastSaveLineHtml() {
+  if (!activePlayer) return '';
+  const n = Object.keys(dirty[activePlayer] || {}).length;
+  if (n) return `<span class="ls-dot busy"></span>${saveErr ? '⚠ Kaydedilemeyen değişiklik var, tekrar deneniyor' : 'Kaydediliyor…'}`;
+  const r = lastReceipt && lastReceipt.pid === activePlayer ? lastReceipt : null;
+  return `<span class="ls-dot"></span>${r ? `Son kayıt ${hhmm(r.at)} · ${esc(r.id)}` : 'Tüm tahminlerin kayıtlı'} <button onclick="openSaved()">Kontrol et</button>`;
+}
+function retryNow() { retryN = 0; saveErr = ''; scheduleAutosave(0); renderSavePill(); }
+function renderBonusStatus() {
+  const el = document.getElementById('bonusSaveLine');
+  if (!el || !activePlayer) return;
+  const d = (dirty[activePlayer] || {}).bonus, st = (saveState[activePlayer] || {}).bonus;
+  const S = (serverPreds[activePlayer] || {}).bonus;
+  el.className = 'bonus-save-line';
+  if (st === 'err') { el.textContent = '⚠ Kaydedilemedi, tekrar deneniyor'; el.classList.add('err'); }
+  else if (d) { el.textContent = '⏳ Kaydediliyor…'; el.classList.add('busy'); }
+  else if (S && BONUS_KEYS.some(k => S[k])) { el.textContent = '✓ Tabloda kayıtlı'; el.classList.add('ok'); }
+  else el.textContent = '';
 }
 
 /* ===================== VERİ YÜKLEME ===================== */
@@ -1042,6 +1281,8 @@ function mergeOwn(pid, r) {
   Object.keys(d).forEach(k => { if (k !== 'bonus' && old[k]) P[k] = old[k]; });
   P.bonus = d.bonus && old.bonus ? old.bonus : Object.assign(emptyBonus(), r.bonus || {});
   predictions[pid] = P;
+  serverPreds[pid] = Object.assign({}, r.preds || {}, { bonus: Object.assign(emptyBonus(), r.bonus || {}) });
+  applyDraft(pid);
 }
 function filterLocked(P) {
   const out = {};
@@ -1209,7 +1450,7 @@ function hardRefresh() {
 })();
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (document.hidden) { hiddenAt = Date.now(); if (pendingCount()) runAutosave(); return; }
   if (!hiddenAt || !booted) return;
   const away = Date.now() - hiddenAt; hiddenAt = 0;
   if (away > 5 * 60000) {
@@ -1296,6 +1537,9 @@ function boot() {
 
 function warnUnsaved(e) { if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; } }
 window.addEventListener('beforeunload', warnUnsaved);
+window.addEventListener('pagehide', () => { if (pendingCount()) runAutosave(); });
+window.addEventListener('online', () => { if (pendingCount()) retryNow(); });
+setInterval(() => { if (saveErr && pendingCount()) renderSavePill(); }, 1000);
 
 /* ===================== AÇILIR LİSTELER ===================== */
 function populateDropdowns() {
@@ -1466,6 +1710,7 @@ function selectPlayer(id) { pickPlayer(id); }
 function logout() {
   if (dirty[activePlayer] && Object.keys(dirty[activePlayer]).length && !confirm('Kaydedilmemiş tahminlerin var. Yine de çıkılsın mı?')) return;
   delete session[activePlayer]; delete dirty[activePlayer];
+  try { localStorage.removeItem(draftKey(activePlayer)); } catch (e) {}
   rememberPlayer(activePlayer, '', false);
   try { localStorage.removeItem('ucl_last'); } catch (e) {}
   activePlayer = null; saveSession();
@@ -1480,6 +1725,7 @@ function openMe() {
     <div class="menu-list">
       <button class="menu-item" onclick="document.getElementById('photoInput').click()"><span class="ic">📷</span>${p.photo ? 'Fotoğrafını değiştir' : 'Fotoğraf ekle'}</button>
       ${p.photo ? `<button class="menu-item" onclick="savePhoto('')"><span class="ic">🗑</span>Fotoğrafı kaldır</button>` : ''}
+      <button class="menu-item" onclick="openSaved()"><span class="ic">🧾</span>Kayıtlı tahminlerim</button>
       <button class="menu-item" onclick="openBadges(activePlayer)"><span class="ic">🏅</span>Rozetlerim</button>
       <button class="menu-item" onclick="closeSheet(); openWho();"><span class="ic">👥</span>Başka oyuncuya geç</button>
       <button class="menu-item" onclick="logout()"><span class="ic">↩</span>Çıkış yap</button>
@@ -1677,6 +1923,7 @@ function renderMatches() {
   }
   const P = predictions[activePlayer] || {};
   const D = dirty[activePlayer] || {};
+  const S = serverPreds[activePlayer] || {}, ST = saveState[activePlayer] || {};
 
   const playable = MATCHES.filter(m => m.h && m.a);
   const wk = playable.filter(m => m.g === activeGroupFilter);
@@ -1685,7 +1932,7 @@ function renderMatches() {
   let list = groupMatches(activeGroupFilter);
   if (activeTeamFilterPreds) list = list.filter(m => m.h === activeTeamFilterPreds || m.a === activeTeamFilterPreds);
 
-  let html = '';
+  let html = `<div class="last-save" id="lastSaveLine">${lastSaveLineHtml()}</div>`;
   if (!activeTeamFilterPreds && activeGroupFilter.startsWith('Hafta')) {
     html += realTableHtml();
     html += `<details class="fold" ${openOthers.table ? 'open' : ''} ontoggle="openOthers.table = this.open"><summary>📋 Tahminlerine göre lig tablosu</summary>${getUCLStandingsHtml(P)}</details>`;
@@ -1701,11 +1948,17 @@ function renderMatches() {
     const pts = calculateMatchPoints(pr, ac, m.g);
     const locked = isLocked(m);
     const unsaved = !!D[m.id];
+    const st = ST[m.id];
+    const onServer = S[m.id] && scoreEq(S[m.id], pr) && (isNum(pr.home) || isNum(pr.away));
 
     let badge = '';
     if (hasActual) badge = `<span class="puan-badge ${pts ? '' : 'zero'}">+${pts} Puan</span>`;
-    else if (unsaved) badge = `<span class="unsaved-badge">Kaydedilmedi</span>`;
+    else if (st === 'locked') badge = `<span class="locked-badge">🔒 Kaydedilemedi</span>`;
+    else if (unsaved && st === 'err') badge = `<span class="unsaved-badge err">⚠ Tekrar deneniyor</span>`;
+    else if (unsaved) badge = `<span class="unsaved-badge">⏳ Kaydediliyor</span>`;
     else if (locked) badge = `<span class="locked-badge">🔒 Kilitli</span>`;
+    else if (onServer && !hasScore(pr)) badge = `<span class="unsaved-badge">Eksik skor</span>`;
+    else if (onServer) badge = `<span class="saved-badge">✓ Kayıtlı</span>`;
 
     const post = (hasActual ? `<div class="result-strip"><span>Gerçek Skor: <b>${ac.home} - ${ac.away}</b></span><span>${distLine(m)}</span></div>` : '') +
       (locked ? othersHtml(m, ac) : '');
@@ -1747,7 +2000,7 @@ function renderBonus() {
   const dis = locked ? 'disabled' : '';
   const opts = (list, cur, ph) => `<option value="">${ph}</option>` + list.map(t => `<option value="${esc(t)}" ${cur === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
 
-  c.innerHTML = (locked ? `<div class="locked-box">🔒 Bonus tahminleri kilitlenmiştir. Artık değişiklik yapılamaz.</div>` : '') + `<div class="ios-panel">
+  c.innerHTML = (locked ? `<div class="locked-box">🔒 Bonus tahminleri kilitlenmiştir. Artık değişiklik yapılamaz.</div>` : '') + `<div class="ios-panel"><div id="bonusSaveLine" class="bonus-save-line"></div>
     <div class="bonus-row"><label>🏆 Şampiyon Kim Olur? (+40 P)</label><select ${dis} onchange="updateBonus('champion', this.value)">${opts(ALL_TEAMS, b.champion, 'Takım Seçin...')}</select></div>
     <div class="bonus-row"><label>🥇 Lig Aşamasını 1. Bitiren? (+25 P)</label><select ${dis} onchange="updateBonus('leagueWinner', this.value)">${opts(ALL_TEAMS, b.leagueWinner, 'Takım Seçin...')}</select></div>
     <div class="bonus-row"><label>⚽ Gol Kralı? (+20 P)</label><input type="text" maxlength="40" ${dis} value="${esc(b.topScorer)}" placeholder="Oyuncu adı..." oninput="updateBonus('topScorer', this.value)"></div>
@@ -1755,6 +2008,7 @@ function renderBonus() {
     <div class="bonus-row"><label>💛💙 Fenerbahçe Nereye Kadar Gider? (+20 P)</label><select ${dis} onchange="updateBonus('fbStage', this.value)">${opts(STAGES, b.fbStage, 'Aşama Seçin...')}</select></div>
     <div class="bonus-row"><label>💛❤️ Galatasaray Nereye Kadar Gider? (+20 P)</label><select ${dis} onchange="updateBonus('gsStage', this.value)">${opts(STAGES, b.gsStage, 'Aşama Seçin...')}</select></div>
   </div>` + others;
+  renderBonusStatus();
 }
 
 /** Bonus süresi dolunca herkesin bonus tahminleri (sunucu süre dolmadan göndermez) */
@@ -1774,6 +2028,7 @@ function updateBonus(key, val) {
   if (!activePlayer || nowMs() >= bonusDeadline) return;
   predictions[activePlayer].bonus[key] = val;
   markDirty(activePlayer, 'bonus');
+  renderBonusStatus();
 }
 
 function bonusPoints(pB, aB) {
@@ -2565,6 +2820,7 @@ function toast(msg) {
 }
 
 /* ===================== KAYDET ===================== */
+/** Kaydet butonu: yönetici değişikliklerini kaydeder (oyuncu tahminleri zaten otomatik kaydediliyor). */
 async function saveToCloud() {
   saveClickCount++;
   clearTimeout(saveClickTimer);
@@ -2574,66 +2830,113 @@ async function saveToCloud() {
     saveClickCount = 0;
     return;
   }
+  if (pendingCount()) retryNow();
   if (saving) return;
-
-  const jobs = [];
-  Object.keys(dirty).forEach(pid => {
-    const d = dirty[pid];
-    const mids = Object.keys(d).filter(k => k !== 'bonus');
-    if ((!mids.length && !d.bonus) || session[pid] === undefined) return;
-    const P = predictions[pid] || {};
-    jobs.push({
-      type: 'player', pid,
-      changes: mids.map(mid => ({ id: +mid, home: P[mid] ? P[mid].home : null, away: P[mid] ? P[mid].away : null })),
-      bonus: d.bonus ? P.bonus : null
-    });
-  });
-  if (adminPin && adminDirtyCount()) jobs.push({ type: 'admin' });
-  if (!jobs.length) { toast('Kaydedilecek yeni değişiklik yok.'); return; }
+  if (!(adminPin && adminDirtyCount())) { if (!pendingCount()) toast('Kaydedilecek yeni değişiklik yok.'); return; }
 
   saving = true;
-  document.getElementById('btnSave').disabled = true;
-  document.getElementById('btnSave').textContent = 'Kaydediliyor...';
-  setStatus('Kaydediliyor...');
-  const notes = [];
-  let failed = false;
-
-  for (const j of jobs) {
-    try {
-      if (j.type === 'player') {
-        const r = await call('savePredictions', j.pid, session[j.pid], j.changes, j.bonus);
-        delete dirty[j.pid];
-        if (r.rejected && r.rejected.length) notes.push(`${r.rejected.length} tahmin kaydedilemedi (maç kilitli).`);
-        if (j.bonus && !r.bonusSaved) notes.push('Bonus tahminleri kilitli, kaydedilmedi.');
-      } else {
-        const payload = {
-          scores: Object.keys(adminDirty.scores).map(mid => ({ id: +mid, home: (actualScores[mid] || {}).home, away: (actualScores[mid] || {}).away })),
-          teams: Object.keys(adminDirty.teams).map(mid => ({ id: +mid, h: MATCH_BY_ID[mid].h, a: MATCH_BY_ID[mid].a })),
-          meta: Object.keys(adminDirty.meta).map(mid => ({ id: +mid, dateISO: MATCH_BY_ID[mid].dateISO, t: MATCH_BY_ID[mid].t })),
-          bonus: adminDirty.bonus ? actualScores.bonus : null
-        };
-        await call('adminSave', adminPin, payload);
-        adminDirty = { scores: {}, teams: {}, meta: {}, bonus: false };
-      }
-    } catch (e) {
-      failed = true;
-      notes.push('Kayıt başarısız: ' + e.message);
-    }
-  }
-
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+  const sent = JSON.parse(JSON.stringify(adminDirty));
+  const payload = {
+    scores: Object.keys(sent.scores).map(mid => ({ id: +mid, home: (actualScores[mid] || {}).home, away: (actualScores[mid] || {}).away })),
+    teams: Object.keys(sent.teams).map(mid => ({ id: +mid, h: MATCH_BY_ID[mid].h, a: MATCH_BY_ID[mid].a })),
+    meta: Object.keys(sent.meta).map(mid => ({ id: +mid, dateISO: MATCH_BY_ID[mid].dateISO, t: MATCH_BY_ID[mid].t })),
+    bonus: sent.bonus ? actualScores.bonus : null
+  };
+  const snap = JSON.stringify(payload);
+  let msg;
   try {
-    await loadGlobal();
-    for (const j of jobs) if (j.type === 'player') await loadOwn(j.pid).catch(() => {});
+    const r = await call('adminSave', adminPin, payload);
+    // Kayıt sürerken yeni değişiklik yapıldıysa onlar kirli kalır
+    const now = JSON.stringify({
+      scores: payload.scores.map(x => ({ id: x.id, home: (actualScores[x.id] || {}).home, away: (actualScores[x.id] || {}).away })),
+      teams: payload.teams.map(x => ({ id: x.id, h: MATCH_BY_ID[x.id].h, a: MATCH_BY_ID[x.id].a })),
+      meta: payload.meta.map(x => ({ id: x.id, dateISO: MATCH_BY_ID[x.id].dateISO, t: MATCH_BY_ID[x.id].t })),
+      bonus: payload.bonus ? actualScores.bonus : null
+    });
+    if (now === snap) adminDirty = { scores: {}, teams: {}, meta: {}, bonus: false };
+    msg = 'Sonuçlar kaydedildi' + (r && r.receipt ? ' · ' + r.receipt : '') + ' ✓';
+    await loadGlobal().catch(() => {});
   } catch (e) {
-    notes.push('Veriler yenilenemedi: ' + e.message);
+    msg = 'Kayıt başarısız: ' + e.message;
   }
-
   saving = false;
-  document.getElementById('btnSave').disabled = false;
-  if (failed) setStatus('Hata!', 'err'); else refreshStatus();
+  btn.disabled = false;
+  refreshStatus();
   fillAdminBonus();
   renderAll();
-  toast(notes.length ? notes.join(' ') : 'Veriler başarıyla kaydedildi!');
+  toast(msg);
+}
+
+/* ===================== KAYITLI TAHMİNLERİM =====================
+ * Tablodan (önbellek kullanılmadan) okunan değerleri gösterir; telefondakiyle farklı olanları işaretler. */
+let savedGroup = null, savedData = null;
+function openSaved(group) {
+  if (!activePlayer) return openWho();
+  savedGroup = group || savedGroup || activeGroupFilter || currentGroup();
+  openSheet(`<div class="sheet-head"><h3>Kayıtlı tahminlerim</h3><p>Google Tablo'dan şu an okunuyor...</p></div><div class="saved-loading"><span class="spin-dot"></span></div>`);
+  const pid = activePlayer;
+  call('checkSaved', pid, session[pid] || '').then(r => {
+    if (pid !== activePlayer) return;
+    savedData = r;
+    const S = serverPreds[pid] || (serverPreds[pid] = {});
+    Object.keys(r.preds || {}).forEach(k => S[k] = { home: r.preds[k].home, away: r.preds[k].away });
+    S.bonus = Object.assign(emptyBonus(), r.bonus || {});
+    renderSaved();
+    renderMatches();
+  }).catch(e => {
+    openSheet(`<div class="sheet-head"><h3>Kayıtlı tahminlerim</h3><p class="form-err">Tablo okunamadı: ${esc(e.message)}</p></div>
+      <button class="btn-primary" onclick="openSaved()">Tekrar dene</button>`);
+  });
+}
+function renderSaved() {
+  const r = savedData, pid = activePlayer;
+  if (!r || !pid) return;
+  const P = predictions[pid] || {}, SP = r.preds || {};
+  const ms = MATCHES.filter(m => m.g === savedGroup && m.h && m.a).sort(byTime);
+  let okN = 0, diff = [];
+  const rows = ms.map(m => {
+    const sv = SP[m.id], loc = P[m.id];
+    const has = sv && (isNum(sv.home) || isNum(sv.away));
+    const same = scoreEq(sv, loc);
+    if (has && hasScore(sv) && same) okN++;
+    const locked = isLocked(m);
+    if (!same && !locked && (loc && (isNum(loc.home) || isNum(loc.away)))) diff.push(m.id);
+    const icon = !same && !locked ? '<span class="sv-ic warn">≠</span>' : has && hasScore(sv) ? '<span class="sv-ic ok">✓</span>' : '<span class="sv-ic none">–</span>';
+    const val = has ? `${isNum(sv.home) ? sv.home : '?'} - ${isNum(sv.away) ? sv.away : '?'}` : 'yok';
+    const phone = !same && loc && (isNum(loc.home) || isNum(loc.away)) ? `<small>telefonda ${isNum(loc.home) ? loc.home : '?'}-${isNum(loc.away) ? loc.away : '?'}</small>` : '';
+    return `<div class="sv-row">${icon}<span class="sv-teams">${short(m.h)} <i>–</i> ${short(m.a)}</span><span class="sv-val">${val}${phone}</span><span class="sv-at">${sv && sv.at ? fmtShortDT(sv.at) : locked ? '🔒' : ''}</span></div>`;
+  }).join('');
+  const opts = GROUPS.filter(g => MATCHES.some(m => m.g === g)).map(g => `<option ${g === savedGroup ? 'selected' : ''}>${esc(g)}</option>`).join('');
+  const b = r.bonus || {}, bset = BONUS_KEYS.filter(k => b[k]).length;
+  const rec = (r.receipts || []).map(x => `<div class="sv-rec"><b>${esc(x.makbuz)}</b><span>${fmtShortDT(x.zaman)}</span><span>${x.adet ? x.adet + ' tahmin' : ''}${x.adet && x.bonus ? ' + ' : ''}${x.bonus ? 'bonus' : ''}</span></div>`).join('');
+  document.getElementById('sheetBody').querySelector('.sheet-scroll').innerHTML = `
+    <div class="sheet-head"><h3>Kayıtlı tahminlerim</h3><p>Bu liste doğrudan Google Tablo'dan okundu (${hhmm(new Date(r.serverNow).toISOString())}).</p></div>
+    <div class="sv-top"><select class="sv-sel" onchange="savedGroup = this.value; renderSaved()">${opts}</select>
+      <div class="sv-sum ${okN === ms.length ? 'ok' : ''}">${okN}/${ms.length} ✓</div></div>
+    ${diff.length ? `<div class="sv-diff">⚠ ${diff.length} tahmin telefonda var ama tabloda farklı/eksik.<button class="btn-primary" onclick="resaveDiff([${diff.join(',')}])">Şimdi kaydet</button></div>` : ''}
+    <div class="sv-list">${rows || '<div class="sv-empty">Bu turda maç yok.</div>'}</div>
+    <div class="sv-h">Bonus tahminleri</div>
+    <div class="sv-list">${BONUS_LABELS.map(([k, l]) => `<div class="sv-row"><span class="sv-ic ${b[k] ? 'ok' : 'none'}">${b[k] ? '✓' : '–'}</span><span class="sv-teams">${l}</span><span class="sv-val">${esc(b[k] || 'yok')}</span></div>`).join('')}</div>
+    <div class="sv-h">Son kayıt makbuzların</div>
+    <div class="sv-list">${rec || '<div class="sv-empty">Henüz makbuz yok (yeni sistemle ilk kayıtta oluşur).</div>'}</div>
+    <p class="sv-note">Her kayıt Google Tablo'daki “Kayitlar” sayfasına makbuz numarasıyla eklenir. Bir itiraz olursa makbuz numarasıyla kontrol edilebilir.</p>`;
+  void bset;
+}
+const BONUS_LABELS = [['champion', '🏆 Şampiyon'], ['leagueWinner', '🥇 Lig 1.si'], ['topScorer', '⚽ Gol kralı'], ['topAssister', '👟 Asist kralı'], ['fbStage', '💛💙 Fenerbahçe'], ['gsStage', '💛❤️ Galatasaray']];
+function fmtShortDT(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${hhmm(iso)}`;
+}
+function resaveDiff(ids) {
+  ids.forEach(id => { (dirty[activePlayer] || (dirty[activePlayer] = {}))[id] = true; });
+  writeDraft(activePlayer);
+  retryNow();
+  toast('Kaydediliyor...');
+  const wait = () => { if (autoRunning || pendingCount()) setTimeout(wait, 400); else openSaved(); };
+  setTimeout(wait, 600);
 }
 </script>
 </body>
