@@ -128,7 +128,8 @@ body.has-full-logo .splash-title{ display:none; }
 @keyframes glow { from { filter: drop-shadow(0 0 12px rgba(56,225,255,.3)); } to { filter: drop-shadow(0 0 28px rgba(56,225,255,.6)); } }
 .splash-title{ font-family:var(--display); font-size:2.2rem; letter-spacing:2px; line-height:1; text-transform:uppercase; color:#fff; }
 .splash-sub{ color:var(--silver-dim); letter-spacing:4px; font-size:.75rem; text-transform:uppercase; animation: rise 1s .2s both; }
-.who-q{ margin-top:14px; font-size:1.25rem; color:#fff; letter-spacing:1px; animation: rise 1s .3s both; }
+.who-q{ margin-top:14px; font-family:var(--display); font-size:1.3rem; color:#fff; letter-spacing:1px; animation: rise 1s .3s both; }
+.who-qs{ margin-top:4px; font-size:.85rem; color:var(--silver-dim); animation: rise 1s .35s both; }
 .who-hint{ font-size:.8rem; color:var(--silver-dim); margin-top:-8px; }
 .who-grid{ width:100%; display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:14px 10px; margin-top:6px; animation: rise 1s .4s both; }
 .who-card{ background:none; border:none; color:#fff; font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:8px; padding:6px 2px; border-radius:16px; transition:.2s; min-width:0; }
@@ -616,7 +617,7 @@ body.booting .tab-content{ display:none !important; }
 #bootLoader.err .spinner{ display:none; }
 .admin-dot{ position:absolute; top:6px; right:6px; width:8px; height:8px; border-radius:50%; background:#ff453a; box-shadow:0 0 0 2px var(--navy-900); display:none; }
 #adminBtn{ position:relative; display:none; }
-#adminBtn.on{ display:flex; }   /* yönetici girişi yapılınca görünür; giriş profil menüsünden ve "Kimsin?" ekranından */
+#adminBtn.on{ display:flex; }   /* yönetici girişi yapılınca görünür; giriş profil menüsünden ve profil seçme ekranından */
 #adminBtn.on .admin-dot{ display:block; }
 .admin-hint{ color:var(--silver-dim); font-size:.82rem; line-height:1.45; margin:-4px 0 12px; }
 .fold.real summary{ color:#fff; }
@@ -634,10 +635,11 @@ body.booting .tab-content{ display:none !important; }
     <div class="splash-emblem emblem-slot"></div>
     <div class="splash-title" lang="en">Champions League</div>
     <div class="splash-sub">2026/27 · Tahmin Havuzu</div>
-    <div class="who-q">Kimsin?</div>
+    <div class="who-q">Profilini seç</div>
+    <div class="who-qs">Tahminlerine devam etmek için adına dokun</div>
     <div class="who-grid" id="whoGrid"><div class="who-hint" style="grid-column:1/-1">Yükleniyor...</div></div>
-    <button class="link-btn" onclick="closeWho()">Giriş yapmadan sadece bak →</button>
-    <button class="link-btn" style="margin-top:0" onclick="closeWho(); switchMain('admin');">🔐 Yönetici girişi (maç sonuçlarını girmek için)</button>
+    <button class="link-btn" onclick="closeWho()">Misafir olarak göz at →</button>
+    <button class="link-btn" style="margin-top:0" onclick="closeWho(); switchMain('admin');">🔐 Yönetici girişi</button>
   </div>
 </div>
 
@@ -1876,7 +1878,7 @@ function addPlayer() {
   }).catch(e => { formBusy(false); formError(e.message); });
 }
 
-/** "Kimsin?" ekranında bir oyuncuya dokunuldu */
+/** Profil seçme ekranında bir oyuncuya dokunuldu */
 function pickPlayer(id) {
   const p = playerById(id);
   if (!p) return;
