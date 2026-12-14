@@ -597,6 +597,19 @@ details.others[open] > summary::after{ content:"▴"; }
 .bs-hit{ background:var(--ucl-cyan); color:var(--navy-900); font-weight:800; }
 .bs-miss{ background:rgba(255,255,255,.08); color:var(--silver); }
 .bs-wait{ color:var(--silver-dim); }
+.kr-seg{ margin-bottom:8px; }
+.kr-row{ display:flex; align-items:center; gap:10px; padding:9px 6px; border-bottom:1px solid var(--line); border-radius:8px; }
+.kr-row:last-child{ border-bottom:0; }
+.kr-row.mine{ background:rgba(56,225,255,.08); }
+.kr-rank{ width:26px; color:var(--silver-dim); font-variant-numeric:tabular-nums; }
+.kr-name{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.kr-name b{ color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kr-name small{ font-size:.75rem; color:var(--silver-dim); display:flex; align-items:center; gap:4px; }
+.kr-av{ display:flex; align-items:center; }
+.kr-av .av{ margin-left:-6px; border:1.5px solid var(--navy-900); }
+.kr-av i{ font-style:normal; font-size:.75rem; color:var(--silver-dim); margin-left:4px; }
+.kr-val{ font-family:'UclNum', 'Barlow', sans-serif; font-size:1.25rem; color:var(--ucl-cyan); min-width:28px; text-align:right; }
+.kr-foot{ font-size:.75rem; color:var(--silver-dim); margin-top:8px; }
 .auto-box{ display:flex; flex-direction:column; gap:4px; border:1px solid var(--line-strong); background:rgba(255,255,255,.04); border-radius:14px; padding:12px 14px; margin-bottom:12px; font-size:.82rem; color:var(--silver); line-height:1.45; }
 .auto-box.on{ border-color:rgba(52,211,153,.45); background:rgba(52,211,153,.06); }
 .auto-box b{ color:#fff; font-weight:700; }
@@ -740,10 +753,11 @@ body.booting .tab-content{ display:none !important; }
       </div>
       <div class="ios-panel" style="border-color: rgba(255, 69, 58, 0.4);">
         <h3 class="section-title">Bonus Sonuçları</h3>
+        <div class="viz-sub" style="margin:0 0 8px">Otomatik sonuçlar açıksa boş bırakılanlar kesinleşince kendiliğinden dolar (gol/asist kralı final oynanınca; eşitlikte "A / B"). Senin girdiğin değere dokunulmaz.</div>
         <div class="bonus-row"><label>Şampiyon:</label><select id="adminChamp" onchange="updateAdminBonus('champion', this.value)"></select></div>
         <div class="bonus-row"><label>Lig Aşamasını 1. Bitiren:</label><select id="adminLeagueWinner" onchange="updateAdminBonus('leagueWinner', this.value)"></select></div>
-        <div class="bonus-row"><label>Gol Kralı:</label><input type="text" id="adminTopScorer" maxlength="40" oninput="updateAdminBonus('topScorer', this.value)"></div>
-        <div class="bonus-row"><label>Asist Kralı:</label><input type="text" id="adminTopAssister" maxlength="40" oninput="updateAdminBonus('topAssister', this.value)"></div>
+        <div class="bonus-row"><label>Gol Kralı:</label><input type="text" id="adminTopScorer" maxlength="80" oninput="updateAdminBonus('topScorer', this.value)"></div>
+        <div class="bonus-row"><label>Asist Kralı:</label><input type="text" id="adminTopAssister" maxlength="80" oninput="updateAdminBonus('topAssister', this.value)"></div>
         <div class="bonus-row"><label>Fenerbahçe Nereye Kadar Gider?</label><select id="adminFbStage" onchange="updateAdminBonus('fbStage', this.value)"></select></div>
         <div class="bonus-row"><label>Galatasaray Nereye Kadar Gider?</label><select id="adminGsStage" onchange="updateAdminBonus('gsStage', this.value)"></select></div>
       </div>
@@ -837,7 +851,7 @@ const TEAM_LOGOS = {
 
 /* ===================== DURUM ===================== */
 let TEAMS = {}, ALL_TEAMS = [], STAGES = [], GROUPS = [], MATCHES = [], SORTED = [], MATCH_BY_ID = {};
-let players = [], predictions = {}, actualScores = { bonus: {} }, dist = {}, predCounts = {};
+let players = [], predictions = {}, actualScores = { bonus: {} }, dist = {}, predCounts = {}, scorers = null, krTab = 'g';
 let clockOffset = 0, bonusDeadline = 0, autoResults = null;
 
 let session = Object.assign(loadRemember(), loadStore('ucl_session', {}));   // oyuncuId -> şifre
@@ -1356,6 +1370,7 @@ function loadGlobal() {
     players = d.players || [];
     dist = d.dist || {};
     predCounts = d.predCounts || {};
+    scorers = d.scorers || null;
 
     MATCHES = d.matches;
     MATCH_BY_ID = {};
@@ -2253,7 +2268,7 @@ function renderBonus() {
   const c = document.getElementById('bonusContainer');
   const dl = new Date(bonusDeadline);
   document.getElementById('bonusDeadlineTxt').textContent = bonusDeadline ? `Son gün: ${fmtDate(dl.toISOString().slice(0, 10))}` : '';
-  const others = bonusTableHtml();
+  const others = krallikHtml() + bonusTableHtml();
   if (!activePlayer) {
     c.innerHTML = `<div class="ios-panel empty-box">Bonus tahmini yapmak için giriş yapmalısın.<br><br><button class="btn-primary" style="max-width:220px" onclick="openWho()">Giriş Yap</button></div>` + others;
     return;
@@ -2269,8 +2284,9 @@ function renderBonus() {
     const PTS = { champion: 40, leagueWinner: 25, topScorer: 20, topAssister: 20, fbStage: 20, gsStage: 20 };
     const rows = BONUS_LABELS.map(([k, l]) => {
       const mine = b[k], act = A[k];
-      const hit = act && mine && norm(act) === norm(mine);
-      const st = !act ? '<span class="bs-wait">bekleniyor</span>' : hit ? `<span class="bs-hit">+${PTS[k]} P</span>` : `<span class="bs-miss">0 P</span>`;
+      const hit = sameBonus(k, act, mine);
+      const live = !act ? liveKing(k, mine) : '';
+      const st = !act ? `<span class="bs-wait">${live || 'bekleniyor'}</span>` : hit ? `<span class="bs-hit">+${PTS[k]} P</span>` : `<span class="bs-miss">0 P</span>`;
       return `<div class="bs-row"><div class="bs-l">${l}<small>+${PTS[k]} P</small></div><div class="bs-v">${esc(mine || '—')}${act && !hit ? `<small>Doğrusu: ${esc(act)}</small>` : ''}</div>${st}</div>`;
     }).join('');
     const total = bonusPoints(b, A);
@@ -2289,13 +2305,53 @@ function renderBonus() {
   renderBonusStatus();
 }
 
+/* ===================== GOL / ASİST KRALLIĞI ===================== */
+const hasAssists = () => !!(scorers && scorers.list.some(r => r.a !== null && r.a !== undefined));
+/** 'g' ya da 'a' sütununa göre sıralı liste, eşit olanlar aynı sırada */
+function kingTable(col) {
+  if (!scorers) return [];
+  const rows = scorers.list.filter(r => (r[col] || 0) > 0).slice().sort((x, y) => (y[col] || 0) - (x[col] || 0) || (col === 'g' ? (y.a || 0) - (x.a || 0) : (y.g || 0) - (x.g || 0)));
+  let rank = 0, prev = null;
+  return rows.map((r, i) => { if (r[col] !== prev) { rank = i + 1; prev = r[col]; } return Object.assign({ rank: rank }, r); });
+}
+/** Bonus kartında: gol/asist kralı tahmininin şu anki durumu, ör. "9 gol · 1." */
+function liveKing(k, mine) {
+  if (!mine || !scorers || (k !== 'topScorer' && k !== 'topAssister')) return '';
+  const col = k === 'topScorer' ? 'g' : 'a';
+  if (col === 'a' && !hasAssists()) return '';
+  const r = kingTable(col).find(x => samePerson(x.n, mine));
+  return r ? `${r[col]} ${col === 'g' ? 'gol' : 'asist'} · ${r.rank}.` : 'listede yok';
+}
+function setKrTab(t) { krTab = t; renderBonus(); }
+function krallikHtml() {
+  if (!scorers || !scorers.list.length) return '';
+  const col = krTab === 'a' && hasAssists() ? 'a' : 'g';
+  const rows = kingTable(col).slice(0, 10);
+  const key = col === 'g' ? 'topScorer' : 'topAssister';
+  const showPicks = nowMs() >= bonusDeadline;
+  const pickers = n => players.filter(p => {
+    const v = ((predictions[p.id] || {}).bonus || {})[key];
+    return (showPicks || p.id === activePlayer) && v && samePerson(n, v);
+  });
+  const at = scorers.at ? new Date(scorers.at) : null;
+  const atTxt = at ? `${fmtDate(new Date(at.getTime() + 3 * 3600000).toISOString().slice(0, 10))} ${new Date(at.getTime() + 3 * 3600000).toISOString().slice(11, 16)}` : '';
+  return `<div class="ios-panel kr-panel"><h3 class="section-title">📊 Krallık Yarışı</h3>
+    ${hasAssists() ? `<div class="seg kr-seg"><button class="${col === 'g' ? 'active' : ''}" onclick="setKrTab('g')">⚽ Gol</button><button class="${col === 'a' ? 'active' : ''}" onclick="setKrTab('a')">👟 Asist</button></div>` : ''}
+    ${rows.length ? `<div class="kr-list">${rows.map(r => { const ps = pickers(r.n); return `<div class="kr-row ${ps.some(p => p.id === activePlayer) ? 'mine' : ''}">
+      <span class="kr-rank">${r.rank}.</span>
+      <span class="kr-name"><b lang="en">${esc(r.n)}</b><small>${TEAMS[r.t] ? flag(r.t) + ' ' : ''}<span lang="en">${esc(r.t)}</span>${col === 'g' && r.p ? ` · ${r.p} penaltı` : ''}</small></span>
+      ${ps.length ? `<span class="kr-av" title="${esc(ps.map(p => p.name).join(', '))}">${ps.slice(0, 3).map(p => avatar(p, 22)).join('')}${ps.length > 3 ? `<i>+${ps.length - 3}</i>` : ''}</span>` : ''}
+      <span class="kr-val">${r[col]}</span></div>`; }).join('')}</div>` : '<div class="viz-sub">Henüz gol atılmadı.</div>'}
+    <div class="kr-foot">${showPicks ? 'Avatarlar: o oyuncuyu bonusta seçenler' : 'Senin seçimin vurgulanır'} · football-data.org${atTxt ? ' · ' + atTxt : ''}</div></div>`;
+}
+
 /** Bonus süresi dolunca herkesin bonus tahminleri (sunucu süre dolmadan göndermez) */
 function bonusTableHtml() {
   if (nowMs() < bonusDeadline) return '';
   const rows = players.filter(p => (predictions[p.id] || {}).bonus);
   if (!rows.length) return '';
   const A = actualScores.bonus || {};
-  const cell = (b, k) => { const v = (b || {})[k] || '—'; const hit = A[k] && norm(A[k]) === norm(v); return `<td class="${hit ? 'hit' : ''}">${esc(v)}${hit ? ' ✓' : ''}</td>`; };
+  const cell = (b, k) => { const v = (b || {})[k] || '—'; const hit = sameBonus(k, A[k], v); return `<td class="${hit ? 'hit' : ''}">${esc(v)}${hit ? ' ✓' : ''}</td>`; };
   return `<div class="ios-panel"><h3 class="section-title">Herkesin Bonus Tahminleri</h3><div style="overflow-x:auto;"><table class="bonus-table">
     <thead><tr><th>Oyuncu</th><th>Şampiyon</th><th>Lig 1.</th><th>Gol K.</th><th>Asist K.</th><th>FB</th><th>GS</th></tr></thead><tbody>` +
     rows.map(p => { const b = predictions[p.id].bonus; return `<tr><td><span class="lb-name">${avatar(p, 22)}${esc(p.name)}</span></td>${BONUS_KEYS.map(k => cell(b, k)).join('')}</tr>`; }).join('') +
@@ -2309,9 +2365,25 @@ function updateBonus(key, val) {
   renderBonusStatus();
 }
 
+/* Oyuncu adları serbest yazıldığı için esnek karşılaştırma: "Kane" = "Harry Kane", "Mbappe" = "Kylian Mbappé".
+   Gerçek sonuçta "A / B" varsa (eşitlik) hepsi doğru sayılır. */
+const personTokens = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i')
+  .replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).map(w => w === 'jr' ? 'junior' : w).filter(w => w.length > 1);
+function samePerson(a, b) {
+  const A = personTokens(a), B = personTokens(b);
+  if (!A.length || !B.length) return false;
+  const [sm, lg] = A.length <= B.length ? [A, B] : [B, A];
+  return sm.every(w => lg.includes(w));
+}
+function sameBonus(k, act, mine) {
+  if (!act || !mine) return false;
+  if (k !== 'topScorer' && k !== 'topAssister') return norm(act) === norm(mine);
+  return String(act).split(/\s*\/\s*/).some(a => samePerson(a, mine));
+}
+
 function bonusPoints(pB, aB) {
   pB = pB || {}; aB = aB || {};
-  const same = k => aB[k] && pB[k] && norm(aB[k]) === norm(pB[k]);
+  const same = k => sameBonus(k, aB[k], pB[k]);
   return (same('champion') ? 40 : 0) + (same('leagueWinner') ? 25 : 0) + (same('topScorer') ? 20 : 0) +
          (same('topAssister') ? 20 : 0) + (same('fbStage') ? 20 : 0) + (same('gsStage') ? 20 : 0);
 }
@@ -3112,7 +3184,7 @@ function statsGroup() {
     const block = (key, title) => {
       const t = tally(key); if (!t.length) return '';
       const A = (actualScores.bonus || {})[key];
-      return `<div class="viz-sub" style="margin:10px 0 0; color:var(--silver)">${title}</div>` + hbars(t.slice(0, 8).map(([v, n]) => ({ label: `${TEAMS[v] ? flag(v) : ''}<span lang="en">${esc(v)}</span>${A && norm(A) === norm(v) ? ' ✓' : ''}`, v: n })), 'var(--s-me)', v => v + ' kişi');
+      return `<div class="viz-sub" style="margin:10px 0 0; color:var(--silver)">${title}</div>` + hbars(t.slice(0, 8).map(([v, n]) => ({ label: `${TEAMS[v] ? flag(v) : ''}<span lang="en">${esc(v)}</span>${sameBonus(key, A, v) ? ' ✓' : ''}`, v: n })), 'var(--s-me)', v => v + ' kişi');
     };
     const b = block('champion', '🏆 Şampiyon tahminleri') + block('leagueWinner', '🥇 Lig 1.si tahminleri') + block('topScorer', '⚽ Gol kralı tahminleri');
     if (b) html += `<div class="viz-card"><div class="viz-title">Bonus tahminleri</div><div class="viz-sub" style="margin:0">Kaç kişi kimi seçti?</div>${b}</div>`;
