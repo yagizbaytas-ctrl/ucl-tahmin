@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Şampiyonlar Ligi 26/27 — Tahmin Oyunu</title>
 <!-- iPhone/Android ana ekran uygulaması (GitHub Pages'te kullanılır; Apps Script'te zararsızdır) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,6 +33,9 @@
   --blur: blur(18px);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+/* Uygulama hissi: çift dokunma/sıkıştırma ile yakınlaşma yok, butonlarda metin seçilmez */
+html{ touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+button, .nav-btn, .who-card, .wheel-item, summary, img{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 body{
   background:
     radial-gradient(1200px 600px at 50% -10%, rgba(29,51,184,0.55), transparent 60%),
@@ -131,12 +134,20 @@ body.has-full-logo .splash-title{ display:none; }
 .link-btn:hover{ color:#fff; }
 
 /* ---------- ALT SAYFA (sheet) ---------- */
-#sheet{ position:fixed; inset:0; z-index:45000; background:rgba(2,6,23,.7); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-  display:flex; align-items:flex-end; justify-content:center; opacity:0; visibility:hidden; transition:.25s; }
+#sheet{ position:fixed; inset:0; z-index:45000; background:rgba(2,6,23,.82);
+  display:flex; align-items:flex-end; justify-content:center; opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; }
 #sheet.open{ opacity:1; visibility:visible; }
 .sheet{ width:100%; max-width:520px; background:linear-gradient(170deg,var(--navy-700),var(--navy-800)); border:1px solid var(--line-strong); border-bottom:none;
-  border-radius:24px 24px 0 0; padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px)); box-shadow:0 -20px 50px rgba(0,0,0,.5);
-  transform:translateY(30px); transition:transform .25s cubic-bezier(.2,.8,.2,1); max-height:88vh; overflow-y:auto; }
+  border-radius:24px 24px 0 0; padding:0; box-shadow:0 -20px 50px rgba(0,0,0,.5); position:relative;
+  transform:translateY(30px); transition:transform .25s cubic-bezier(.2,.8,.2,1); max-height:88vh; max-height:88dvh;
+  display:flex; flex-direction:column; overflow:hidden; }
+/* Kayan kısım ayrı kutu: iPhone'da dönüşümlü (transform) kutunun içinde kaydırma takılmasın */
+.sheet-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y;
+  padding:0 20px calc(24px + env(safe-area-inset-bottom,0px)); }
+.sheet-top{ flex:0 0 auto; padding:10px 20px 0; position:relative; }
+.sheet-x{ position:absolute; top:8px; right:12px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.06); color:#fff; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+body.sheet-lock{ overflow:hidden; }
 #sheet.open .sheet{ transform:none; }
 .sheet-grip{ width:40px; height:4px; border-radius:2px; background:var(--line-strong); margin:0 auto 14px; }
 .sheet-head{ display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; margin-bottom:16px; }
@@ -868,12 +879,39 @@ const playerById = id => players.find(p => p.id === id);
 
 /* ===================== ALT SAYFA (sheet) ===================== */
 function openSheet(html) {
-  document.getElementById('sheetBody').innerHTML = '<div class="sheet-grip"></div>' + html;
+  document.getElementById('sheetBody').innerHTML =
+    '<div class="sheet-top"><div class="sheet-grip"></div><button class="sheet-x" aria-label="Kapat" onclick="closeSheet()">✕</button></div>' +
+    '<div class="sheet-scroll">' + html + '</div>';
   document.getElementById('sheet').classList.add('open');
+  lockScroll(true);
   const f = document.querySelector('#sheetBody [autofocus]');
   if (f) setTimeout(() => f.focus(), 250);
 }
-function closeSheet() { document.getElementById('sheet').classList.remove('open'); }
+function closeSheet() { document.getElementById('sheet').classList.remove('open'); lockScroll(false); }
+/** Pencere açıkken arkadaki sayfa kaymasın (iPhone'da parmak hareketi pencereye gitsin) */
+let lockedY = null;
+function lockScroll(on) {
+  const b = document.body;
+  if (on && lockedY === null) {
+    lockedY = window.scrollY;
+    b.classList.add('sheet-lock'); b.style.position = 'fixed'; b.style.top = -lockedY + 'px'; b.style.left = '0'; b.style.right = '0';
+  } else if (!on && lockedY !== null) {
+    b.classList.remove('sheet-lock'); b.style.position = b.style.top = b.style.left = b.style.right = '';
+    window.scrollTo(0, lockedY); lockedY = null;
+  }
+}
+/* Aşağı doğru çekerek kapatma (pencerenin üst kısmından) */
+(function sheetSwipe() {
+  let y0 = null;
+  document.addEventListener('touchstart', e => {
+    const top = e.target.closest && e.target.closest('.sheet-top');
+    y0 = top && !e.target.closest('.sheet-x') ? e.touches[0].clientY : null;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) closeSheet();
+    y0 = null;
+  }, { passive: true });
+})();
 
 /* ===================== "KİMSİN?" EKRANI ===================== */
 function renderWho() {
@@ -1180,6 +1218,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// iPhone Safari "user-scalable=no"yu yok sayabiliyor: iki parmakla yakınlaştırmayı ayrıca engelle
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+
 const isAuthError = e => /Şifre hatalı|Oyuncu bulunamadı/.test(String((e && e.message) || e));
 let booted = false;
 
@@ -1284,7 +1325,7 @@ function fillAdminBonus() {
 function buildWheelItems() {
   const wc = document.getElementById('wheelContainer');
   let html = '<div style="height: 67px; flex-shrink: 0;"></div>';
-  for (let i = 0; i <= 15; i++) html += `<div class="wheel-item" data-val="${i}" onclick="selectWheelItem(this)">${i}</div>`;
+  for (let i = 15; i >= 0; i--) html += `<div class="wheel-item" data-val="${i}" onclick="selectWheelItem(this)">${i}</div>`;   // büyük sayılar yukarıda, 0 en altta
   html += '<div style="height: 67px; flex-shrink: 0;"></div>';
   wc.innerHTML = html;
   wc.addEventListener('scroll', () => {
