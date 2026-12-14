@@ -1060,7 +1060,7 @@ function fmtDate(iso) {
   return p ? `${p[3]} ${MONTHS[+p[2] - 1]}` : (iso || '');
 }
 function byTime(a, b) { return (matchTime(a) || 0) - (matchTime(b) || 0) || a.id - b.id; }
-function groupMatches(g) { return MATCHES.filter(m => m.g === g).sort((a, b) => a.id - b.id); }   // orijinal sıra
+function groupMatches(g) { return MATCHES.filter(m => m.g === g).sort(g.startsWith('Hafta') ? (a, b) => a.id - b.id : byTime); }   // lig: orijinal sıra, eleme: tarih sırası
 
 function side(h, a) { return h > a ? '1' : (h < a ? '2' : '0'); }
 function basePoints(pr, ac) {

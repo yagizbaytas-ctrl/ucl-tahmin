@@ -23,7 +23,10 @@ Maç bittikten yaklaşık 2 saat sonra sonuç kendiliğinden tabloya yazılır, 
 - Skor **normal süre (90 dk)** skorudur; uzatma ve penaltılar sayılmaz.
   Uzatmalar dahil olsun istersen Code.gs'de `SKOR_TURU = '120'` yap.
 - Elle girdiğin bir sonucun üzerine **asla yazılmaz**. Yanlış gelen bir sonucu yönetici panelinden düzeltebilirsin.
-- Eleme turlarında **eşleşmeleri (takımları) yine yönetici panelinden** girmen gerekir; sonuçlar sonra otomatik gelir.
+- **Eleme eşleşmeleri de otomatik:** kura çekilince en geç 6 saat içinde takımlar, tarih ve saat (Türkiye saati) oyuna yerleşir.
+  Beklemek istemezsen editörden `eslesmeKontrol` çalıştır. Oyundaki eleme fikstürü UEFA'nınkiyle aynı sayıda maç içerir
+  (Play-off 16, Son 16 16, Çeyrek Final 8, Yarı Final 4, Final 1). Elle girdiğin eşleşmelere dokunulmaz;
+  UEFA bir maçın saatini değiştirirse (maç başlamadıysa) oyundaki saat de güncellenir.
 - Her otomatik sonuç "Kayitlar" sayfasına `otomatik / football-data.org` olarak yazılır.
 - Yönetici panelinin en üstünde son kontrolün özeti görünür.
 - Durdurmak için: `sonucKapat` çalıştır.
