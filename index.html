@@ -16,10 +16,13 @@
 <script src="config.js" onerror="this.remove()"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Yazı tipi: Marcellus (Şampiyonlar Ligi logosundaki harflere en yakın ücretsiz font). Rakamlar daha okunaklı olsun diye Barlow. -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&text=0123456789&display=swap" rel="stylesheet">
+<!-- Yazı tipleri: başlıklar ve takım adları Marcellus (Şampiyonlar Ligi logosuna en yakın ücretsiz font),
+     metinler ve tüm rakamlar Barlow (küçük boyda daha okunaklı). -->
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Başlık fontunda rakamlar Barlow olsun (sadece 0-9) */
+@font-face{ font-family:"UclNum"; font-weight:400 600; font-display:swap; unicode-range:U+0030-0039; src:url(https://fonts.gstatic.com/s/barlow/v13/7cHqv4kjgoGqM7E30-8s51ostz0rdg.woff2) format("woff2"); }
+@font-face{ font-family:"UclNum"; font-weight:700 900; font-display:swap; unicode-range:U+0030-0039; src:url(https://fonts.gstatic.com/s/barlow/v13/7cHqv4kjgoGqM7E3t-4s51ostz0rdg.woff2) format("woff2"); }
 :root{
   --navy-900:#020617; --navy-800:#050b2e; --navy-700:#0a1550; --navy-600:#13207a; --royal:#1d33b8;
   --silver:#c8d2e8; --silver-dim:#8c97b5; --line:rgba(200,210,232,0.14); --line-strong:rgba(200,210,232,0.28);
@@ -28,8 +31,8 @@
   --ucl-cyan:#38e1ff; --magenta:#e0218a;
   --ios-green:#34d399; --ios-orange:#fbbf24; --ios-red:#f43f5e; --ios-gray:#8c97b5; --ios-blue:#3b82f6;
   --text:#ffffff;
-  --display:"Barlow", "Marcellus", Georgia, serif;
-  --body:"Barlow", "Marcellus", Georgia, serif;
+  --display:"UclNum", "Marcellus", Georgia, serif;     /* başlık: harfler Marcellus, rakamlar Barlow */
+  --body:"Barlow", -apple-system, "Segoe UI", system-ui, sans-serif;
   --blur: blur(18px);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -76,7 +79,13 @@ header::after{ /* ince parlak çizgi */
   content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px;
   background: linear-gradient(90deg, transparent, var(--ucl-cyan), var(--magenta), transparent); opacity:.7;
 }
-.hero-inner{ max-width:520px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:12px 16px; }
+.hero-inner{ max-width:520px; margin:0 auto; display:flex; align-items:center; gap:10px; padding:10px 16px; transition:padding .2s; }
+header.compact .hero-inner{ padding:4px 16px; }
+header.compact .emblem{ width:32px; height:32px; }
+header.compact .hero-text h1{ font-size:1.1rem; }
+header.compact .hero-text p{ max-height:0; margin:0; opacity:0; }
+.emblem, .hero-text h1, .hero-text p{ transition:all .2s; }
+.hero-text p{ max-height:20px; }
 .emblem{ width:46px; height:46px; flex-shrink:0; display:flex; align-items:center; justify-content:center; filter: drop-shadow(0 0 10px rgba(56,225,255,.35)); }
 .emblem img, .emblem svg{ width:100%; height:100%; object-fit:contain; }
 .hero-text{ flex:1; min-width:0; }
@@ -85,15 +94,15 @@ header::after{ /* ince parlak çizgi */
   background: linear-gradient(180deg, #ffffff 0%, var(--silver) 60%, #9fb0d6 100%);
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
 }
-.hero-text p{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.62rem; text-transform:uppercase; letter-spacing:2.5px; color:var(--silver-dim); font-weight:600; margin-top:4px; }
+.hero-text p{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.75rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--silver-dim); font-weight:600; margin-top:4px; }
 .icon-btn{
-  width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.05);
+  width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.05);
   color:var(--silver); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.2s; flex-shrink:0;
 }
 .icon-btn:hover{ background:rgba(255,255,255,.12); color:#fff; }
 .icon-btn.active{ border-color:var(--ucl-cyan); color:var(--ucl-cyan); }
 .icon-btn svg{ width:18px; height:18px; }
-.me-btn{ border:none; background:none; padding:0; cursor:pointer; border-radius:50%; flex-shrink:0; }
+.me-btn{ border:none; background:none; padding:3px; cursor:pointer; border-radius:50%; flex-shrink:0; }
 .me-btn .av{ box-shadow:0 0 0 2px var(--ucl-cyan), 0 0 14px rgba(56,225,255,.35); }
 .login-pill{ border:1px solid var(--ucl-cyan); color:var(--ucl-cyan); background:rgba(56,225,255,.08); border-radius:999px; padding:8px 14px; font-family:inherit; font-size:.85rem; cursor:pointer; white-space:nowrap; }
 
@@ -118,7 +127,7 @@ body.has-full-logo .splash-title{ display:none; }
 @keyframes rise { from { transform: translateY(20px) scale(.9); opacity:0; } to { transform:none; opacity:1; } }
 @keyframes glow { from { filter: drop-shadow(0 0 12px rgba(56,225,255,.3)); } to { filter: drop-shadow(0 0 28px rgba(56,225,255,.6)); } }
 .splash-title{ font-family:var(--display); font-size:2.2rem; letter-spacing:2px; line-height:1; text-transform:uppercase; color:#fff; }
-.splash-sub{ color:var(--silver-dim); letter-spacing:4px; font-size:.72rem; text-transform:uppercase; animation: rise 1s .2s both; }
+.splash-sub{ color:var(--silver-dim); letter-spacing:4px; font-size:.75rem; text-transform:uppercase; animation: rise 1s .2s both; }
 .who-q{ margin-top:14px; font-size:1.25rem; color:#fff; letter-spacing:1px; animation: rise 1s .3s both; }
 .who-hint{ font-size:.8rem; color:var(--silver-dim); margin-top:-8px; }
 .who-grid{ width:100%; display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:14px 10px; margin-top:6px; animation: rise 1s .4s both; }
@@ -129,8 +138,8 @@ body.has-full-logo .splash-title{ display:none; }
 .who-card .nm{ font-size:.88rem; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .who-card.add .av{ background:rgba(56,225,255,.08) !important; border:1.5px dashed rgba(56,225,255,.6); box-shadow:none; color:var(--ucl-cyan); font-size:1.8rem; font-weight:400; }
 .who-card.add .nm{ color:var(--ucl-cyan); }
-.who-card .remembered{ font-size:.62rem; color:var(--ios-green); margin-top:-6px; }
-.link-btn{ background:none; border:none; color:var(--silver-dim); font-family:inherit; font-size:.85rem; cursor:pointer; padding:10px; margin-top:10px; text-decoration:underline; text-underline-offset:3px; }
+.who-card .remembered{ font-size:.75rem; color:var(--ios-green); margin-top:-6px; }
+.link-btn{ background:none; border:none; color:var(--silver-dim); font-family:inherit; font-size:.85rem; cursor:pointer; padding:10px; min-height:44px; margin-top:10px; text-decoration:underline; text-underline-offset:3px; }
 .link-btn:hover{ color:#fff; }
 
 /* ---------- ALT SAYFA (sheet) ---------- */
@@ -145,7 +154,7 @@ body.has-full-logo .splash-title{ display:none; }
 .sheet-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y;
   padding:0 20px calc(24px + env(safe-area-inset-bottom,0px)); }
 .sheet-top{ flex:0 0 auto; padding:10px 20px 0; position:relative; }
-.sheet-x{ position:absolute; top:8px; right:12px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line-strong);
+.sheet-x{ position:absolute; top:4px; right:8px; width:44px; height:44px; border-radius:50%; border:1px solid var(--line-strong);
   background:rgba(255,255,255,.06); color:#fff; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
 body.sheet-lock{ overflow:hidden; }
 #sheet.open .sheet{ transform:none; }
@@ -194,7 +203,7 @@ input, select, button{ font-family: inherit; }
 .bottom-nav{ position:fixed; left:0; right:0; bottom:0; z-index:9999; background:linear-gradient(0deg, rgba(3,7,30,.99), rgba(5,11,46,.96));
   backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom,0px); }
 .bottom-nav-inner{ max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); }
-.nav-btn{ background:none; border:none; color:var(--silver-dim); font-family:inherit; font-size:.66rem; letter-spacing:.3px; padding:9px 0 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; position:relative; transition:color .2s; }
+.nav-btn{ background:none; border:none; color:var(--silver-dim); font-family:inherit; font-size:.75rem; letter-spacing:.3px; padding:9px 0 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; position:relative; transition:color .2s; }
 .nav-btn svg{ width:22px; height:22px; }
 .nav-btn.active{ color:#fff; }
 .nav-btn.active svg{ color:var(--ucl-cyan); filter:drop-shadow(0 0 6px rgba(56,225,255,.6)); }
@@ -206,38 +215,39 @@ input, select, button{ font-family: inherit; }
 
 /* ---------- HAFTA SEÇİCİ ---------- */
 .week-nav{ display:flex; align-items:center; gap:8px; margin-bottom:12px; }
-.wk-arrow{ width:42px; height:42px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:#fff; font-size:1.4rem; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.wk-arrow{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:#fff; font-size:1.4rem; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
 .wk-arrow:disabled{ opacity:.25; cursor:default; }
 .wk-center{ flex:1; position:relative; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:7px 10px; min-width:0; }
 .wk-center select{ position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; font-size:16px; }
 .wk-title{ font-size:1.1rem; letter-spacing:1.5px; text-transform:uppercase; color:#fff; }
-.wk-title::after{ content:" ▾"; font-size:.7rem; color:var(--silver-dim); }
-.wk-sub{ font-size:.7rem; color:var(--silver-dim); letter-spacing:.5px; margin-top:2px; }
+.wk-title::after{ content:" ▾"; font-size:.75rem; color:var(--silver-dim); }
+.wk-sub{ font-size:.75rem; color:var(--silver-dim); letter-spacing:.5px; margin-top:2px; }
 .wk-sub .now{ color:var(--ucl-cyan); }
 .week-tools{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
 .wk-progress{ flex:1; min-width:0; }
 .wk-progress .bar{ height:5px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; }
 .wk-progress .bar i{ display:block; height:100%; background:linear-gradient(90deg,var(--royal),var(--ucl-cyan)); box-shadow:0 0 8px rgba(56,225,255,.5); transition:width .4s; }
-.wk-progress .txt{ font-size:.72rem; color:var(--silver-dim); margin-top:6px; display:flex; justify-content:space-between; }
+.wk-progress .txt{ font-size:.75rem; color:var(--silver-dim); margin-top:6px; display:flex; justify-content:space-between; }
 .wk-progress .txt b{ color:#fff; font-weight:400; }
 
 /* ---------- SEGMENT ---------- */
 .seg{ display:flex; background:rgba(2,6,23,.5); border:1px solid var(--line); border-radius:12px; padding:3px; margin-bottom:14px; }
-.seg button{ flex:1; background:none; border:none; color:var(--silver-dim); font-family:inherit; font-size:.85rem; padding:9px 4px; border-radius:9px; cursor:pointer; letter-spacing:.3px; }
+.seg button{ flex:1; background:none; border:none; color:var(--silver-dim); font-family:inherit; font-size:.85rem; padding:9px 4px; min-height:44px; border-radius:9px; cursor:pointer; letter-spacing:.3px; }
 .seg button.active{ background:linear-gradient(135deg,var(--royal),#2a46e0); color:#fff; box-shadow:0 4px 12px rgba(29,51,184,.45); }
 .gf-btn{ border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--silver-dim); border-radius:10px; padding:7px 14px; font-family:var(--display); font-size:.95rem; cursor:pointer; white-space:nowrap; }
 
 /* ---------- AÇILIR BÖLÜM ---------- */
 details.fold{ background:var(--card-flat); border:1px solid var(--line); border-radius:14px; margin-bottom:12px; overflow:hidden; }
-details.fold > summary{ list-style:none; cursor:pointer; padding:12px 14px; font-size:.85rem; color:var(--silver); display:flex; align-items:center; gap:8px; }
+details.fold > summary{ list-style:none; cursor:pointer; padding:12px 14px; min-height:46px; font-size:.85rem; color:var(--silver); display:flex; align-items:center; gap:8px; }
 details.fold > summary::-webkit-details-marker{ display:none; }
 details.fold > summary::after{ content:"▾"; margin-left:auto; color:var(--silver-dim); transition:transform .2s; }
 details.fold[open] > summary::after{ transform:rotate(180deg); }
+details.fold .fold-seg{ margin:0 12px 12px; }
 details.fold .standings-wrapper{ border:none; border-radius:0; margin:0; border-top:1px solid var(--line); }
 
 /* Maç kartında "Diğerleri ne dedi?" */
 details.others{ margin-top:12px; border-top:1px dashed var(--line-strong); padding-top:8px; }
-details.others > summary{ list-style:none; cursor:pointer; font-size:.76rem; color:var(--silver-dim); display:flex; align-items:center; gap:6px; }
+details.others > summary{ list-style:none; cursor:pointer; font-size:.8rem; color:var(--silver); display:flex; align-items:center; gap:6px; min-height:44px; margin:-4px 0 -8px; }
 details.others > summary::-webkit-details-marker{ display:none; }
 details.others > summary::after{ content:"▾"; margin-left:auto; }
 details.others[open] > summary::after{ content:"▴"; }
@@ -245,7 +255,7 @@ details.others[open] > summary::after{ content:"▴"; }
 .o-row{ display:flex; align-items:center; gap:8px; font-size:.82rem; padding:5px 8px; border-radius:10px; background:rgba(2,6,23,.35); }
 .o-row .o-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .o-row .o-pred{ font-family:"Barlow",sans-serif; font-weight:600; min-width:36px; text-align:center; }
-.o-row .o-pts{ font-size:.68rem; padding:2px 7px; border-radius:999px; min-width:34px; text-align:center; }
+.o-row .o-pts{ font-size:.75rem; padding:2px 7px; border-radius:999px; min-width:34px; text-align:center; }
 .o-pts.p5{ background:var(--ucl-cyan); color:var(--navy-900); } .o-pts.p2{ background:rgba(251,191,36,.2); color:var(--ios-orange); } .o-pts.p0{ background:rgba(244,63,94,.15); color:#fda4af; }
 
 .filter-bar{ margin-bottom:14px; }
@@ -255,7 +265,7 @@ details.others[open] > summary::after{ content:"▴"; }
 .filter-bar select:focus, .bonus-row select:focus, .bonus-row input:focus{ border-color:var(--ucl-cyan); }
 
 .progress-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 16px; margin-bottom:14px; }
-.progress-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:.72rem; font-weight:700; letter-spacing:1.2px; }
+.progress-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:.75rem; font-weight:700; letter-spacing:1.2px; }
 .progress-title{ color:var(--silver-dim); text-transform:uppercase; }
 .progress-val{ color:var(--ucl-cyan); font-size:.85rem; }
 .progress-track{ width:100%; height:6px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; }
@@ -266,7 +276,7 @@ details.others[open] > summary::after{ content:"▴"; }
   font-family:var(--display); font-weight:800; letter-spacing:.3px; line-height:1;
   box-shadow: inset 0 0 0 2px rgba(255,255,255,.75), 0 2px 6px rgba(0,0,0,.45); vertical-align:middle; }
 .crest.sm{ width:20px; height:20px; font-size:.5rem; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); margin-right:6px; }
-.crest.lg{ width:46px; height:46px; font-size:.82rem; }
+.crest.lg{ width:40px; height:40px; font-size:.78rem; }
 .crest.has-img{ background:rgba(255,255,255,.95) !important; box-shadow: 0 2px 8px rgba(0,0,0,.45); overflow:hidden; }
 .crest.has-img .crest-code{ display:none; }
 .crest img{ width:78%; height:78%; object-fit:contain; }
@@ -274,17 +284,17 @@ details.others[open] > summary::after{ content:"▴"; }
 
 /* ---------- MAÇ KARTI (skorbord) ---------- */
 .match-card{
-  background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 14px 16px; margin-bottom:12px;
+  background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 14px; margin-bottom:10px;
   box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05); position:relative; overflow:hidden;
 }
 .match-card::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:linear-gradient(var(--royal),var(--ucl-cyan)); opacity:.8; }
 .match-card.unsaved{ border-color:rgba(251,191,36,.7); }
 .match-card.unsaved::before{ background:var(--ios-orange); }
 .match-card.pending{ opacity:.5; text-align:center; }
-.match-meta{ font-size:.68rem; text-transform:uppercase; color:var(--silver-dim); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; letter-spacing:1.2px; font-weight:700; gap:6px; }
+.match-meta{ font-size:.75rem; text-transform:uppercase; color:var(--silver-dim); margin-bottom:8px; min-height:22px; display:flex; justify-content:space-between; align-items:center; letter-spacing:1.2px; font-weight:700; gap:6px; }
 .scoreboard{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
 .sb-team{ display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; min-width:0; }
-.sb-name{ font-family:var(--display); font-weight:700; font-size:1rem; letter-spacing:0; text-transform:uppercase; line-height:1.1; word-break:normal; overflow-wrap:normal; max-width:100%; }
+.sb-name{ font-family:var(--display); font-weight:700; font-size:.9rem; letter-spacing:0; text-transform:uppercase; line-height:1.1; word-break:normal; overflow-wrap:normal; max-width:100%; }
 .score-inputs{ display:flex; align-items:center; gap:6px; }
 .score-input-btn{
   width:48px; height:52px; display:flex; align-items:center; justify-content:center;
@@ -296,12 +306,52 @@ details.others[open] > summary::after{ content:"▴"; }
 .score-input-btn:active{ transform:scale(.96); }
 .score-input-btn:disabled{ opacity:.55; cursor:not-allowed; }
 .score-sep{ color:var(--silver-dim); font-weight:800; font-size:1.3rem; }
-.result-strip{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--line-strong); font-size:.74rem; color:var(--silver); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.result-strip{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--line-strong); font-size:.75rem; color:var(--silver); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .result-strip b{ color:#fff; font-family:var(--display); font-size:1rem; letter-spacing:.5px; }
-.puan-badge{ font-size:.7rem; font-weight:800; color:var(--navy-900); background:var(--ucl-cyan); padding:3px 9px; border-radius:999px; text-transform:none; white-space:nowrap; letter-spacing:.3px; }
-.puan-badge.zero{ background:rgba(244,63,94,.18); color:#fda4af; }
-.locked-badge{ font-size:.65rem; color:#fda4af; background:rgba(244,63,94,.12); padding:3px 8px; border-radius:999px; text-transform:none; border:1px solid rgba(244,63,94,.4); white-space:nowrap; }
-.unsaved-badge{ font-size:.65rem; color:var(--ios-orange); background:rgba(251,191,36,.12); padding:3px 8px; border-radius:999px; text-transform:none; border:1px solid rgba(251,191,36,.5); white-space:nowrap; }
+.puan-badge{ font-size:.75rem; font-weight:800; color:var(--navy-900); background:var(--ucl-cyan); padding:3px 9px; border-radius:999px; text-transform:none; white-space:nowrap; letter-spacing:.3px; }
+.puan-badge.zero{ background:rgba(255,255,255,.08); color:var(--silver); }
+.locked-badge{ font-size:.75rem; color:var(--silver); background:rgba(255,255,255,.06); padding:3px 8px; border-radius:999px; text-transform:none; border:1px solid var(--line-strong); white-space:nowrap; }
+.unsaved-badge{ font-size:.75rem; color:var(--ios-orange); background:rgba(251,191,36,.12); padding:3px 8px; border-radius:999px; text-transform:none; border:1px solid rgba(251,191,36,.5); white-space:nowrap; }
+
+/* ---------- SAAT GRUBU ---------- */
+.slot-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:18px 2px 8px; font-size:.8rem; color:var(--silver); }
+.slot-head b{ font-family:var(--display); font-size:1.05rem; color:#fff; letter-spacing:.5px; margin-right:4px; }
+.slot-right{ display:flex; align-items:center; gap:6px; }
+.slot-cnt{ font-size:.75rem; font-weight:700; color:var(--silver); background:rgba(255,255,255,.06); border-radius:999px; padding:3px 8px; }
+.slot-cnt.full{ color:#6ee7b7; background:rgba(52,211,153,.1); }
+.slot-lock{ font-size:.75rem; color:var(--silver-dim); white-space:nowrap; }
+.slot-lock.soon{ color:var(--ios-orange); font-weight:700; }
+.match-card.pulse{ animation:pulse .7s ease; }
+@keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(56,225,255,.6); } 100%{ box-shadow:0 0 0 14px rgba(56,225,255,0); } }
+
+/* ---------- HIZLI SKOR PENCERESİ ---------- */
+#scoreModal{ position:fixed; inset:0; z-index:20001; background:rgba(2,6,23,.7); display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; visibility:hidden; transition:opacity .2s; }
+#scoreModal.open{ opacity:1; visibility:visible; }
+.sp-box{ width:100%; max-width:520px; background:linear-gradient(170deg,var(--navy-700),var(--navy-800)); border:1px solid var(--line-strong); border-bottom:none;
+  border-radius:24px 24px 0 0; padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px)); transform:translateY(30px); transition:transform .25s cubic-bezier(.2,.8,.2,1); box-shadow:0 -20px 50px rgba(0,0,0,.5); }
+#scoreModal.open .sp-box{ transform:none; }
+.sp-top{ display:flex; align-items:center; justify-content:space-between; }
+.sp-top .sheet-x{ position:static; }
+.sp-meta{ font-size:.8rem; color:var(--silver-dim); }
+.sp-score{ text-align:center; font-family:var(--display); font-size:2.2rem; font-weight:800; color:#fff; letter-spacing:2px; margin:2px 0 10px; }
+.sp-cols{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.sp-col{ border:1px solid var(--line); border-radius:16px; padding:10px 8px; background:rgba(2,6,23,.35); transition:border-color .2s; }
+.sp-col.focus{ border-color:var(--ucl-cyan); box-shadow:0 0 0 3px rgba(56,225,255,.12); }
+.sp-team{ display:flex; align-items:center; justify-content:center; gap:4px; font-family:var(--display); font-size:.85rem; text-transform:uppercase; margin-bottom:8px; min-height:22px; text-align:center; line-height:1.1; }
+.sp-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.sp-n{ height:46px; border-radius:12px; border:1px solid var(--line-strong); background:rgba(255,255,255,.06); color:#fff; font-family:var(--display); font-size:1.35rem; font-weight:700; cursor:pointer; }
+.sp-n.on{ background:var(--ucl-cyan); color:var(--navy-900); border-color:var(--ucl-cyan); }
+.sp-n.more{ font-size:.9rem; color:var(--silver); grid-column:span 2; }
+.sp-qlbl{ font-size:.75rem; color:var(--silver-dim); margin:12px 2px 6px; }
+.sp-quick{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+.sp-quick::-webkit-scrollbar{ display:none; }
+.sp-quick button{ flex:none; min-width:54px; height:44px; border-radius:999px; border:1px solid var(--line-strong); background:rgba(255,255,255,.05); color:#fff; font-family:var(--display); font-size:1rem; font-weight:700; cursor:pointer; }
+.sp-quick button.on{ border-color:var(--ucl-cyan); color:var(--ucl-cyan); }
+.sp-actions{ display:flex; gap:8px; margin-top:14px; }
+.sp-actions button{ min-height:48px; }
+.sp-clear, .sp-next{ flex:1; border-radius:14px; border:1px solid var(--line-strong); background:rgba(255,255,255,.05); color:var(--silver); font-family:inherit; font-size:.9rem; cursor:pointer; }
+.sp-ok{ flex:1.3; width:auto; padding:10px; }
 
 /* eski dikey düzen (admin) */
 .match-teams-v{ display:flex; flex-direction:column; align-items:center; gap:8px; }
@@ -338,7 +388,7 @@ details.others[open] > summary::after{ content:"▴"; }
 .has-tooltip{ position:relative; display:inline-block; cursor:help; }
 .has-tooltip .tooltip-text{ visibility:hidden; width:max-content; max-width:220px; background:var(--navy-800); color:#fff; text-align:center; border-radius:8px; padding:8px 10px; position:absolute; z-index:100; bottom:130%; left:50%; transform:translateX(-50%); font-size:.75rem; font-weight:500; opacity:0; transition:opacity .3s; pointer-events:none; border:1px solid var(--ucl-cyan); box-shadow:0 4px 15px rgba(0,0,0,.5); }
 .has-tooltip:hover .tooltip-text{ visibility:visible; opacity:1; }
-.badge-tag{ display:inline-block; background:rgba(56,225,255,.08); color:var(--ucl-cyan); border:1px solid rgba(56,225,255,.45); padding:3px 7px; border-radius:999px; font-size:.64rem; font-weight:700; margin:3px 3px 0 0; }
+.badge-tag{ display:inline-block; background:rgba(56,225,255,.08); color:var(--ucl-cyan); border:1px solid rgba(56,225,255,.45); padding:3px 7px; border-radius:999px; font-size:.75rem; font-weight:700; margin:3px 3px 0 0; }
 
 .lb-table-wrap{ background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 10px 28px rgba(0,0,0,.45); }
 .lb-table{ width:100%; border-collapse:collapse; }
@@ -356,7 +406,7 @@ details.others[open] > summary::after{ content:"▴"; }
 .btn-mini{ background:rgba(244,63,94,.1); color:#fda4af; border:1px solid rgba(244,63,94,.4); border-radius:999px; padding:5px 12px; font-family:inherit; font-size:.75rem; cursor:pointer; }
 .bonus-table{ width:100%; border-collapse:collapse; font-size:.78rem; }
 .bonus-table th, .bonus-table td{ padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
-.bonus-table th{ color:var(--silver-dim); font-weight:400; font-size:.7rem; letter-spacing:.5px; }
+.bonus-table th{ color:var(--silver-dim); font-weight:400; font-size:.75rem; letter-spacing:.5px; }
 .bonus-table td.hit{ color:var(--ucl-cyan); }
 .acc-content{ display:none; background:rgba(2,6,23,.55); } .acc-content.open{ display:table-row; }
 .acc-match{ display:flex; justify-content:space-between; font-size:.75rem; padding:8px 12px; border-bottom:1px dashed var(--line); align-items:center; gap:6px; }
@@ -373,7 +423,7 @@ details.others[open] > summary::after{ content:"▴"; }
 .st-top8 td:first-child{ box-shadow: inset 3px 0 0 var(--ios-green); }
 .st-playoff td:first-child{ box-shadow: inset 3px 0 0 var(--ios-blue); }
 .st-top8{ background:rgba(52,211,153,.06); } .st-playoff{ background:rgba(59,130,246,.06); }
-.st-legend{ display:flex; gap:14px; font-size:.68rem; color:var(--silver-dim); padding:8px 12px; border-top:1px solid var(--line); }
+.st-legend{ display:flex; gap:14px; font-size:.75rem; color:var(--silver-dim); padding:8px 12px; border-top:1px solid var(--line); }
 .st-legend i{ display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; vertical-align:middle; }
 
 /* ---------- BONUS / ADMIN / DÜELLO ---------- */
@@ -396,23 +446,23 @@ details.others[open] > summary::after{ content:"▴"; }
 /* ---------- ROZETLER ---------- */
 .bdg-strip{ display:inline-flex; align-items:center; gap:2px; margin-top:6px; background:rgba(56,225,255,.06); border:1px solid rgba(56,225,255,.3); border-radius:999px; padding:3px 9px 3px 7px; cursor:pointer; font-family:inherit; color:var(--silver); font-size:.9rem; }
 .bdg-strip:hover{ background:rgba(56,225,255,.12); }
-.bdg-strip .more{ font-size:.68rem; color:var(--silver-dim); margin-left:4px; }
-.bdg-strip sup{ font-size:.55rem; margin-left:-2px; }
+.bdg-strip .more{ font-size:.75rem; color:var(--silver-dim); margin-left:4px; }
+.bdg-strip sup{ font-size:.75rem; margin-left:-2px; }
 .bdg-section{ font-size:.75rem; color:var(--silver-dim); letter-spacing:1px; text-transform:uppercase; margin:16px 2px 8px; }
 .title-list{ display:flex; flex-direction:column; gap:6px; }
 .title-item{ display:flex; align-items:center; gap:10px; background:linear-gradient(135deg, rgba(250,204,21,.12), rgba(250,204,21,.03)); border:1px solid rgba(250,204,21,.35); border-radius:12px; padding:10px 12px; font-size:.85rem; }
 .title-item.bad{ background:linear-gradient(135deg, rgba(244,63,94,.12), rgba(244,63,94,.03)); border-color:rgba(244,63,94,.35); }
 .title-item .ti{ font-size:1.4rem; }
-.title-item small{ display:block; color:var(--silver-dim); font-size:.72rem; }
+.title-item small{ display:block; color:var(--silver-dim); font-size:.75rem; }
 .bdg-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .bdg-card{ background:rgba(2,6,23,.45); border:1px solid var(--line); border-radius:14px; padding:12px 10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; }
 .bdg-card .bi{ font-size:1.9rem; line-height:1.1; position:relative; }
 .bdg-card .bi .medal{ position:absolute; right:-14px; bottom:-4px; font-size:1rem; }
 .bdg-card .bn{ font-size:.85rem; color:#fff; }
-.bdg-card .bd{ font-size:.66rem; color:var(--silver-dim); line-height:1.35; min-height:2.7em; }
+.bdg-card .bd{ font-size:.75rem; color:var(--silver-dim); line-height:1.35; min-height:2.7em; }
 .bdg-card .bp{ width:100%; height:4px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; margin-top:4px; }
 .bdg-card .bp i{ display:block; height:100%; background:linear-gradient(90deg,var(--royal),var(--ucl-cyan)); }
-.bdg-card .bt{ font-size:.66rem; color:var(--silver-dim); }
+.bdg-card .bt{ font-size:.75rem; color:var(--silver-dim); }
 .bdg-card.locked .bi{ filter:grayscale(1); opacity:.35; }
 .bdg-card.t3{ border-color:rgba(250,204,21,.6); box-shadow:0 0 14px rgba(250,204,21,.15); }
 .bdg-card.t2{ border-color:rgba(200,210,232,.5); }
@@ -420,25 +470,25 @@ details.others[open] > summary::after{ content:"▴"; }
 .new-bdg{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
 .new-bdg div{ display:flex; align-items:center; gap:12px; background:rgba(56,225,255,.07); border:1px solid rgba(56,225,255,.35); border-radius:14px; padding:12px; text-align:left; font-size:.9rem; }
 .new-bdg .ni{ font-size:1.8rem; }
-.new-bdg small{ display:block; color:var(--silver-dim); font-size:.72rem; }
+.new-bdg small{ display:block; color:var(--silver-dim); font-size:.75rem; }
 
 /* ---------- İSTATİSTİK / GRAFİKLER ---------- */
 .viz{ --s-me:#338ced; --s-lead:#d28e05; --s-home:#338ced; --s-draw:#56618a; --s-away:#eb6263; --s-exact:#d28e05; --s-side:#338ced; --s-zero:rgba(255,255,255,.1);
   --grid:rgba(200,210,232,.10); --axis:#8c97b5; }
 .viz-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
 .viz-title{ font-size:.95rem; color:#fff; margin-bottom:2px; }
-.viz-sub{ font-size:.72rem; color:var(--silver-dim); margin-bottom:12px; }
-.legend{ display:flex; flex-wrap:wrap; gap:12px; font-size:.72rem; color:var(--silver); margin-top:8px; }
+.viz-sub{ font-size:.75rem; color:var(--silver-dim); margin-bottom:12px; }
+.legend{ display:flex; flex-wrap:wrap; gap:12px; font-size:.75rem; color:var(--silver); margin-top:8px; }
 .legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
 .legend i.ln{ height:2px; width:14px; border-radius:1px; vertical-align:3px; }
 .legend i.dash{ height:0; width:14px; border-top:1.5px dashed var(--axis); border-radius:0; vertical-align:3px; background:none !important; }
 .tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
 .tile{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center; }
 .tile .tv{ font-family:"Barlow",sans-serif; font-weight:600; font-size:1.45rem; color:#fff; line-height:1.1; }
-.tile .tl{ font-size:.64rem; color:var(--silver-dim); margin-top:3px; }
+.tile .tl{ font-size:.75rem; color:var(--silver-dim); margin-top:3px; }
 .sbar{ display:flex; gap:2px; height:12px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.04); }
 .sbar span{ display:block; height:100%; min-width:0; }
-.sbar-labels{ display:flex; justify-content:space-between; font-size:.7rem; color:var(--silver); margin-top:6px; gap:6px; }
+.sbar-labels{ display:flex; justify-content:space-between; font-size:.75rem; color:var(--silver); margin-top:6px; gap:6px; }
 .sbar-labels i{ display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; }
 .bar-row{ display:grid; grid-template-columns:110px 1fr 36px; align-items:center; gap:8px; font-size:.78rem; margin:6px 0; }
 .bar-row .bl{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--silver); display:flex; align-items:center; }
@@ -450,7 +500,7 @@ details.others[open] > summary::after{ content:"▴"; }
 .kv:last-child{ border:none; }
 .kv span{ color:var(--silver-dim); }
 .kv b{ font-weight:400; color:#fff; text-align:right; }
-.tag{ display:inline-block; font-size:.66rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line-strong); color:var(--silver); margin-left:6px; }
+.tag{ display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line-strong); color:var(--silver); margin-left:6px; }
 .tag.surprise{ border-color:rgba(235,98,99,.6); color:#fda4af; background:rgba(235,98,99,.08); }
 .pop-scores{ display:flex; flex-direction:column; gap:6px; margin-top:12px; }
 .pop{ display:flex; align-items:center; gap:10px; font-size:.82rem; }
@@ -459,11 +509,11 @@ details.others[open] > summary::after{ content:"▴"; }
 .pop .avs{ display:flex; }
 .pop .avs .av{ margin-left:-6px; box-shadow:0 0 0 2px #0b1550; }
 .pop .avs .av:first-child{ margin-left:0; }
-.pop small{ color:var(--silver-dim); font-size:.72rem; }
+.pop small{ color:var(--silver-dim); font-size:.75rem; }
 .mcard-head{ display:flex; align-items:center; gap:8px; font-size:.88rem; margin-bottom:10px; }
 .mcard-head .vs{ flex:1; min-width:0; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .mcard-head .sc{ font-family:"Barlow",sans-serif; font-weight:600; font-size:1.05rem; color:#fff; background:rgba(255,255,255,.07); border-radius:8px; padding:2px 8px; white-space:nowrap; }
-.report{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.74rem; color:var(--silver); margin-top:12px; padding-top:10px; border-top:1px dashed var(--line-strong); }
+.report{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.75rem; color:var(--silver); margin-top:12px; padding-top:10px; border-top:1px dashed var(--line-strong); }
 .pair{ display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:.84rem; }
 .pair:last-child{ border:none; }
 .pair .pn{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -493,13 +543,14 @@ details.others[open] > summary::after{ content:"▴"; }
 .save-pill.ok{ border-color:rgba(52,211,153,.6); color:#a7f3d0; }
 .save-pill.err{ border-color:rgba(251,191,36,.7); color:#fde68a; white-space:normal; }
 .save-pill b{ color:#fff; letter-spacing:.5px; }
-.save-pill button, .last-save button{ background:rgba(255,255,255,.1); color:#fff; border:1px solid var(--line-strong); border-radius:999px; padding:6px 12px; font:inherit; font-size:.75rem; min-height:32px; cursor:pointer; }
+.save-pill button, .last-save button{ background:rgba(255,255,255,.1); color:#fff; border:1px solid var(--line-strong); border-radius:999px; padding:6px 14px; font:inherit; font-size:.8rem; min-height:44px; cursor:pointer; }
+.save-pill button{ min-height:36px; }
 .spin-dot{ width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.25); border-top-color:var(--ucl-cyan); display:inline-block; animation:spin .8s linear infinite; flex:none; }
-.last-save{ display:flex; align-items:center; gap:8px; font-size:.75rem; color:var(--silver); margin:0 2px 12px; min-height:32px; }
+.last-save{ display:flex; align-items:center; gap:8px; font-size:.8rem; color:var(--silver); margin:-4px 2px 10px; min-height:44px; }
 .last-save button{ margin-left:auto; }
 .ls-dot{ width:8px; height:8px; border-radius:50%; background:#34d399; flex:none; }
 .ls-dot.busy{ background:var(--ios-orange); }
-.saved-badge{ font-size:.65rem; color:#6ee7b7; background:rgba(52,211,153,.1); padding:3px 8px; border-radius:999px; border:1px solid rgba(52,211,153,.35); white-space:nowrap; text-transform:none; }
+.saved-badge{ font-size:.75rem; color:#6ee7b7; background:rgba(52,211,153,.1); padding:3px 8px; border-radius:999px; border:1px solid rgba(52,211,153,.35); white-space:nowrap; text-transform:none; }
 .unsaved-badge.err{ color:#fde68a; border-color:rgba(251,191,36,.8); }
 .bonus-save-line{ font-size:.75rem; min-height:0; margin-bottom:6px; text-align:right; }
 .bonus-save-line:empty{ display:none; }
@@ -518,17 +569,31 @@ details.others[open] > summary::after{ content:"▴"; }
 .sv-ic.ok{ background:rgba(52,211,153,.18); color:#6ee7b7; } .sv-ic.warn{ background:rgba(251,191,36,.2); color:#fde68a; } .sv-ic.none{ background:rgba(255,255,255,.06); color:var(--silver-dim); }
 .sv-teams{ flex:1; font-weight:700; letter-spacing:.3px; } .sv-teams i{ color:var(--silver-dim); font-style:normal; }
 .sv-val{ font-weight:800; color:#fff; text-align:right; display:flex; flex-direction:column; align-items:flex-end; }
-.sv-val small{ font-weight:600; color:#fde68a; font-size:.7rem; }
-.sv-at{ width:76px; text-align:right; font-size:.7rem; color:var(--silver-dim); }
+.sv-val small{ font-weight:600; color:#fde68a; font-size:.75rem; }
+.sv-at{ width:76px; text-align:right; font-size:.75rem; color:var(--silver-dim); }
 .sv-h{ font-size:.75rem; text-transform:uppercase; letter-spacing:1px; color:var(--silver); margin:4px 2px 8px; font-weight:700; }
 .sv-rec{ display:flex; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.8rem; color:var(--silver); }
 .sv-rec:last-child{ border-bottom:0; } .sv-rec b{ color:#fff; letter-spacing:.5px; } .sv-rec span:last-child{ margin-left:auto; }
 .sv-empty{ padding:12px; font-size:.8rem; color:var(--silver-dim); }
-.sv-note{ font-size:.72rem; color:var(--silver-dim); line-height:1.5; margin:0 2px 8px; }
+.sv-note{ font-size:.75rem; color:var(--silver-dim); line-height:1.5; margin:0 2px 8px; }
 
 #toast{ position:fixed; top:80px; left:50%; transform:translateX(-50%); background:#fff; color:var(--navy-800); padding:10px 20px; border-radius:999px; font-weight:700; font-size:.85rem; opacity:0; transition:all .3s; z-index:30000; pointer-events:none; box-shadow:0 10px 25px rgba(0,0,0,.4); text-align:center; max-width:90%; }
 #toast.show{ opacity:1; top:90px; }
-.locked-box{ background:rgba(244,63,94,.1); border:1px solid rgba(244,63,94,.5); padding:10px; border-radius:12px; color:#fda4af; margin-bottom:12px; text-align:center; font-size:.85rem; font-weight:600; }
+.bonus-sum{ padding:6px 14px; }
+.bs-head{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); font-size:.85rem; color:var(--silver); }
+.bs-head b{ font-family:var(--display); font-size:1.3rem; color:var(--ucl-cyan); }
+.bs-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); }
+.bs-row:last-child{ border-bottom:0; }
+.bs-l{ flex:1.1; font-size:.85rem; color:var(--silver); display:flex; flex-direction:column; }
+.bs-l small, .bs-v small{ font-size:.75rem; color:var(--silver-dim); }
+.bs-v{ flex:1.2; font-weight:700; color:#fff; display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
+.bs-hit, .bs-miss, .bs-wait{ font-size:.75rem; border-radius:999px; padding:3px 8px; white-space:nowrap; }
+.bs-hit{ background:var(--ucl-cyan); color:var(--navy-900); font-weight:800; }
+.bs-miss{ background:rgba(255,255,255,.08); color:var(--silver); }
+.bs-wait{ color:var(--silver-dim); }
+.lb-legend{ font-size:.78rem; color:var(--silver-dim); line-height:1.5; margin:10px 4px 0; }
+.lb-legend b{ color:var(--silver); }
+.locked-box{ background:rgba(255,255,255,.05); border:1px solid var(--line-strong); padding:10px; border-radius:12px; color:var(--silver); margin-bottom:12px; text-align:center; font-size:.85rem; font-weight:600; }
 .empty-box{ text-align:center; padding:30px; color:var(--silver-dim); font-size:.9rem; }
 /* Aşağı çekip yenile */
 #ptr{ position:fixed; left:50%; top:calc(var(--header-h, 70px) + 6px); z-index:999; width:38px; height:38px; margin-left:-19px; border-radius:50%;
@@ -550,7 +615,8 @@ body.booting .tab-content{ display:none !important; }
 @keyframes spin{ to{ transform:rotate(360deg); } }
 #bootLoader.err .spinner{ display:none; }
 .admin-dot{ position:absolute; top:6px; right:6px; width:8px; height:8px; border-radius:50%; background:#ff453a; box-shadow:0 0 0 2px var(--navy-900); display:none; }
-#adminBtn{ position:relative; }
+#adminBtn{ position:relative; display:none; }
+#adminBtn.on{ display:flex; }   /* yönetici girişi yapılınca görünür; giriş profil menüsünden ve "Kimsin?" ekranından */
 #adminBtn.on .admin-dot{ display:block; }
 .admin-hint{ color:var(--silver-dim); font-size:.82rem; line-height:1.45; margin:-4px 0 12px; }
 .fold.real summary{ color:#fff; }
@@ -692,6 +758,7 @@ body.booting .tab-content{ display:none !important; }
   </div>
 </div>
 
+<div id="scoreModal" onclick="if (event.target === this) closePicker(false)"><div class="sp-box" id="scoreModalBody" role="dialog" aria-label="Skor seç"></div></div>
 <div id="sheet" onclick="if (event.target === this) closeSheet()"><div class="sheet" id="sheetBody"></div></div>
 <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="onPhotoPicked(this)">
 
@@ -1298,6 +1365,15 @@ function syncHeaderHeight() {
   document.documentElement.style.setProperty('--header-h', document.querySelector('header').offsetHeight + 'px');
 }
 window.addEventListener('resize', syncHeaderHeight);
+// Aşağı kaydırınca başlık küçülür, ekranda maçlara daha çok yer kalır
+let headerCompact = false;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY, want = headerCompact ? y > 8 : y > 70;
+  if (want === headerCompact) return;
+  headerCompact = want;
+  document.querySelector('header').classList.toggle('compact', want);
+  setTimeout(syncHeaderHeight, 220);
+}, { passive: true });
 // Uzun takım adlarını kelimenin ortasından bölmek yerine sığana kadar küçült
 function fitNames(root) {
   (root || document).querySelectorAll('.sb-name, .hero-text h1').forEach(el => {
@@ -1640,6 +1716,137 @@ function updatePred(mid, side, val) {
   renderMatches();
 }
 
+/** Bir maçın iki skorunu birden yazar (tek kayıt). */
+function setPred(mid, h, a) {
+  if (!activePlayer) return;
+  if (isLocked(MATCH_BY_ID[mid])) { toast('Bu maç kilitlendi.'); return; }
+  const P = predictions[activePlayer] || (predictions[activePlayer] = { bonus: emptyBonus() });
+  const cur = P[mid] || { home: null, away: null };
+  if (cur.home === h && cur.away === a) return;
+  P[mid] = { home: h, away: a };
+  markDirty(activePlayer, mid);
+  renderMatches();
+}
+
+/* ---------- Saat grubu başlığı ve kilit geri sayımı ---------- */
+const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+function dayName(iso) { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? '' : DAYS[d.getDay()]; }
+function lockLeft(ms) {
+  const min = Math.max(0, Math.floor(ms / 60000));
+  if (min >= 2880) return Math.floor(min / 1440) + ' gün';
+  if (min >= 60) return Math.floor(min / 60) + ' sa ' + (min % 60 ? (min % 60) + ' dk' : '');
+  return min + ' dk';
+}
+function slotStatus(ms) {
+  const m = ms.find(x => !isNaN(matchTime(x)));
+  if (!m) return { txt: '', cls: '' };
+  if (ms.every(x => hasScore(actualScores[x.id]))) return { txt: 'Sonuçlandı', cls: 'done' };
+  if (isLocked(m)) return { txt: '🔒 Kilitli', cls: 'locked' };
+  const left = matchTime(m) - 3600000 - nowMs();
+  return { txt: lockLeft(left).trim() + ' sonra kilitlenir', cls: left < 3 * 3600000 ? 'soon' : '' };
+}
+function slotHeadHtml(ms, P) {
+  const m = ms[0];
+  const st = slotStatus(ms);
+  const open = ms.filter(x => x.h && x.a && !isLocked(x));
+  const filled = open.filter(x => hasScore(P[x.id])).length;
+  const cnt = open.length ? `<span class="slot-cnt ${filled === open.length ? 'full' : ''}">${filled}/${open.length}</span>` : '';
+  return `<div class="slot-head" data-slot="${esc((m.dateISO || '') + ' ' + (m.t || ''))}">
+    <div><b>${esc(m.t || '')}</b> <span>${m.dateISO ? esc(dayName(m.dateISO) + ' ' + fmtDate(m.dateISO)) : ''}</span></div>
+    <div class="slot-right">${cnt}<span class="slot-lock ${st.cls}">${esc(st.txt)}</span></div></div>`;
+}
+// Geri sayımı dakikada bir güncelle; bir grup kilitlendiyse kartları yeniden çiz
+setInterval(() => {
+  if (!booted || !document.getElementById('tab-preds').classList.contains('active')) return;
+  let relock = false;
+  document.querySelectorAll('.slot-head').forEach(h => {
+    const ms = MATCHES.filter(m => (m.dateISO || '') + ' ' + (m.t || '') === h.dataset.slot);
+    const st = slotStatus(ms), el = h.querySelector('.slot-lock');
+    if (el && el.textContent !== st.txt) { if (st.cls === 'locked' && !el.classList.contains('locked')) relock = true; el.textContent = st.txt; el.className = 'slot-lock ' + st.cls; }
+  });
+  if (relock && !document.getElementById('scoreModal').classList.contains('open')) renderMatches();
+}, 30000);
+
+/* ---------- HIZLI SKOR GİRİŞİ ----------
+ * Skor kutusuna dokununca iki takımın rakamları yan yana açılır. İki tarafı seçince kendiliğinden kapanır;
+ * hazır skorlar tek dokunuşla girilir; "Sonraki maç" ile sıradaki maça geçilir. */
+const QUICK = [[1, 0], [2, 0], [2, 1], [3, 1], [1, 1], [0, 0], [2, 2], [0, 1], [0, 2], [1, 2], [1, 3]];
+let pk = null;   // {mid, h, a, touched:{home,away}, focus}
+function openPicker(mid, side) {
+  const m = MATCH_BY_ID[mid];
+  if (!m || !activePlayer) return;
+  if (isLocked(m)) { toast('Bu maç kilitlendi.'); return; }
+  const pr = (predictions[activePlayer] || {})[mid] || {};
+  pk = { mid, h: isNum(pr.home) ? pr.home : null, a: isNum(pr.away) ? pr.away : null, touched: {}, focus: side || 'home',
+         more: (isNum(pr.home) && pr.home > 9) || (isNum(pr.away) && pr.away > 9) };
+  renderPicker();
+  document.getElementById('scoreModal').classList.add('open');
+  lockScroll(true);
+}
+function pickerNums(side) {
+  const v = side === 'home' ? pk.h : pk.a, max = pk.more ? 15 : 9;
+  let out = '';
+  for (let i = 0; i <= max; i++) out += `<button class="sp-n ${v === i ? 'on' : ''}" onclick="pickNum('${side}', ${i})">${i}</button>`;
+  if (!pk.more) out += `<button class="sp-n more" onclick="pk.more = true; renderPicker()" aria-label="10 ve üstü">10+</button>`;
+  return out;
+}
+function renderPicker() {
+  const m = MATCH_BY_ID[pk.mid];
+  const nxt = nextOpenMatch(pk.mid);
+  const col = side => `<div class="sp-col ${pk.focus === side ? 'focus' : ''}">
+      <div class="sp-team">${crest(side === 'home' ? m.h : m.a, 'sm')}<span lang="en">${esc(side === 'home' ? m.h : m.a)}</span></div>
+      <div class="sp-grid">${pickerNums(side)}</div></div>`;
+  const cur = (pk.h === null ? '–' : pk.h) + ' : ' + (pk.a === null ? '–' : pk.a);
+  document.getElementById('scoreModalBody').innerHTML = `
+    <div class="sp-top"><div class="sp-meta">${esc(m.t || '')} · ${esc(fmtDate(m.dateISO))}${m.label ? ' · ' + esc(m.label) : ''}</div>
+      <button class="sheet-x" onclick="closePicker(false)" aria-label="Kapat">✕</button></div>
+    <div class="sp-score">${cur}</div>
+    <div class="sp-cols">${col('home')}${col('away')}</div>
+    <div class="sp-qlbl">Hazır skorlar</div>
+    <div class="sp-quick">${QUICK.map(([h, a]) => `<button class="${pk.h === h && pk.a === a ? 'on' : ''}" onclick="pickQuick(${h}, ${a})">${h}-${a}</button>`).join('')}</div>
+    <div class="sp-actions">
+      <button class="sp-clear" onclick="pk.h = pk.a = null; closePicker(true)">Temizle</button>
+      ${nxt ? `<button class="sp-next" onclick="closePicker(true, true)">Sonraki maç ›</button>` : ''}
+      <button class="btn-primary sp-ok" onclick="closePicker(true)">Tamam</button>
+    </div>`;
+}
+function pickNum(side, v) {
+  if (side === 'home') pk.h = v; else pk.a = v;
+  pk.touched[side] = true;
+  pk.focus = side === 'home' ? 'away' : 'home';
+  if (pk.touched.home && pk.touched.away) return closePicker(true, false, true);
+  if (pk.h !== null && pk.a === null) pk.focus = 'away';
+  renderPicker();
+}
+function pickQuick(h, a) { pk.h = h; pk.a = a; closePicker(true, false, true); }
+function nextOpenMatch(mid) {
+  const P = predictions[activePlayer] || {};
+  const list = (activeTeamFilterPreds ? MATCHES.filter(m => m.h === activeTeamFilterPreds || m.a === activeTeamFilterPreds) : groupMatches(activeGroupFilter))
+    .filter(m => m.h && m.a && !isLocked(m)).sort(byTime);
+  const i = list.findIndex(m => m.id === mid);
+  return list.slice(i + 1).find(m => !hasScore(P[m.id])) || null;
+}
+function closePicker(save, goNext, flash) {
+  if (!pk) return;
+  const cur = pk, nxt = goNext ? nextOpenMatch(cur.mid) : null;
+  const done = () => {
+    if (save) setPred(cur.mid, cur.h, cur.a);
+    if (nxt) { openPicker(nxt.id, 'home'); scrollToCard(nxt.id); return; }
+    document.getElementById('scoreModal').classList.remove('open');
+    lockScroll(false);
+    pk = null;
+    if (save) scrollToCard(cur.mid, true);
+  };
+  if (flash) { renderPicker(); setTimeout(done, 180); } else done();
+}
+function scrollToCard(mid, pulse) {
+  const el = document.querySelector(`.match-card[data-mid="${mid}"]`);
+  if (!el) return;
+  const r = el.getBoundingClientRect(), top = document.querySelector('header').offsetHeight;
+  if (r.top < top || r.bottom > innerHeight - 90) window.scrollTo({ top: scrollY + r.top - top - 60, behavior: 'smooth' });
+  if (pulse) { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+}
+
 /* ===================== OYUNCULAR ===================== */
 function openJoin() {
   openSheet(`<div class="sheet-head"><h3>Havuza Katıl</h3><p>Adını yaz ve 4 haneli bir şifre belirle.<br>Fotoğrafını sonra profilinden ekleyebilirsin.</p></div>
@@ -1732,7 +1939,7 @@ function openMe() {
       <button class="menu-item" onclick="logout()"><span class="ic">↩</span>Çıkış yap</button>
       <button class="menu-item" onclick="closeSheet(); hardRefresh();"><span class="ic">🔄</span>Uygulamayı yenile</button>
       ${pushMenuItem()}
-      <button class="menu-item" onclick="closeSheet(); switchMain('admin');"><span class="ic">🔐</span>Yönetici girişi</button>
+      <button class="menu-item" onclick="closeSheet(); switchMain('admin');"><span class="ic">🔐</span>${adminPin ? 'Yönetici paneli' : 'Yönetici girişi'}</button>
       <div class="menu-sep"></div>
       <button class="menu-item danger" onclick="removePlayer('${esc(p.id)}')"><span class="ic">✕</span>Profilimi sil</button>
     </div>`);
@@ -1909,6 +2116,13 @@ function distLine(m) {
 }
 
 /** Yöneticinin girdiği gerçek sonuçlara göre lig tablosu (en az bir lig maçı sonucu varsa) */
+/** Tahmin ekranında tek açılır bölüm: Gerçek tablo / Tahminlerine göre tablo */
+function tablesFoldHtml(P) {
+  const played = MATCHES.filter(m => m.g.startsWith('Hafta') && hasScore(actualScores[m.id])).length;
+  const view = played ? (openOthers.tableView || 'real') : 'mine';
+  const seg = played ? `<div class="seg fold-seg"><button class="${view === 'real' ? 'active' : ''}" onclick="openOthers.tableView='real'; renderMatches()">Gerçek tablo</button><button class="${view === 'mine' ? 'active' : ''}" onclick="openOthers.tableView='mine'; renderMatches()">Tahminlerine göre</button></div>` : '';
+  return `<details class="fold ${played ? 'real' : ''}" ${openOthers.realTable ? 'open' : ''} ontoggle="openOthers.realTable = this.open"><summary>🏆 Lig tablosu ${played ? `<small style="opacity:.6">· ${played} maç oynandı</small>` : '<small style="opacity:.6">· tahminlerine göre</small>'}</summary>${seg}${getUCLStandingsHtml(view === 'real' ? actualScores : P)}</details>`;
+}
 function realTableHtml() {
   const played = MATCHES.filter(m => m.g.startsWith('Hafta') && hasScore(actualScores[m.id])).length;
   if (!played) return '';
@@ -1935,13 +2149,17 @@ function renderMatches() {
 
   let html = `<div class="last-save" id="lastSaveLine">${lastSaveLineHtml()}</div>`;
   if (!activeTeamFilterPreds && activeGroupFilter.startsWith('Hafta')) {
-    html += realTableHtml();
-    html += `<details class="fold" ${openOthers.table ? 'open' : ''} ontoggle="openOthers.table = this.open"><summary>📋 Tahminlerine göre lig tablosu</summary>${getUCLStandingsHtml(P)}</details>`;
+    html += tablesFoldHtml(P);
   }
 
+  list = [...list].sort(byTime);
+  let prevSlot = null;
   html += list.map(m => {
+    const slotKey = (m.dateISO || '') + ' ' + (m.t || '');
+    const head = slotKey !== prevSlot ? slotHeadHtml(list.filter(x => (x.dateISO || '') + ' ' + (x.t || '') === slotKey), P) : '';
+    prevSlot = slotKey;
     if (!m.h || !m.a) {
-      return `<div class="match-card pending"><div class="match-meta" style="justify-content:center;">${esc(m.g)} ${esc(m.label || '')} • ${fmtDate(m.dateISO)} • Takımlar Bekleniyor</div></div>`;
+      return head + `<div class="match-card pending"><div class="match-meta" style="justify-content:center;">${esc(m.g)} ${esc(m.label || '')} • Takımlar bekleniyor</div></div>`;
     }
     const pr = P[m.id] || { home: null, away: null };
     const ac = actualScores[m.id];
@@ -1957,24 +2175,21 @@ function renderMatches() {
     else if (st === 'locked') badge = `<span class="locked-badge">🔒 Kaydedilemedi</span>`;
     else if (unsaved && st === 'err') badge = `<span class="unsaved-badge err">⚠ Tekrar deneniyor</span>`;
     else if (unsaved) badge = `<span class="unsaved-badge">⏳ Kaydediliyor</span>`;
-    else if (locked) badge = `<span class="locked-badge">🔒 Kilitli</span>`;
     else if (onServer && !hasScore(pr)) badge = `<span class="unsaved-badge">Eksik skor</span>`;
     else if (onServer) badge = `<span class="saved-badge">✓ Kayıtlı</span>`;
 
     const post = (hasActual ? `<div class="result-strip"><span>Gerçek Skor: <b>${ac.home} - ${ac.away}</b></span><span>${distLine(m)}</span></div>` : '') +
       (locked ? othersHtml(m, ac) : '');
 
-    return `<div class="match-card ${unsaved ? 'unsaved' : ''}">
-      <div class="match-meta">
-        <span>${esc(m.g)} ${esc(m.label || '')} • ${fmtDate(m.dateISO)} • ${esc(m.t)}</span>
-        ${badge}
-      </div>
+    const metaTxt = [activeTeamFilterPreds || !m.g.startsWith('Hafta') ? m.g : '', m.label || ''].filter(Boolean).join(' · ');
+    return head + `<div class="match-card ${unsaved ? 'unsaved' : ''}" data-mid="${m.id}">
+      ${metaTxt || badge ? `<div class="match-meta"><span>${esc(metaTxt)}</span>${badge}</div>` : ''}
       <div class="scoreboard">
         <div class="sb-team">${crest(m.h, 'lg')}<div class="sb-name" lang="en">${esc(m.h)}</div></div>
         <div class="score-inputs">
-          <button class="score-input-btn" ${locked ? 'disabled' : ''} onclick="openWheel(${m.id}, 'home', 'user')">${isNum(pr.home) ? pr.home : '-'}</button>
+          <button class="score-input-btn" ${locked ? 'disabled' : ''} aria-label="${esc(m.h)} skoru" onclick="openPicker(${m.id}, 'home')">${isNum(pr.home) ? pr.home : '–'}</button>
           <span class="score-sep">:</span>
-          <button class="score-input-btn" ${locked ? 'disabled' : ''} onclick="openWheel(${m.id}, 'away', 'user')">${isNum(pr.away) ? pr.away : '-'}</button>
+          <button class="score-input-btn" ${locked ? 'disabled' : ''} aria-label="${esc(m.a)} skoru" onclick="openPicker(${m.id}, 'away')">${isNum(pr.away) ? pr.away : '–'}</button>
         </div>
         <div class="sb-team">${crest(m.a, 'lg')}<div class="sb-name" lang="en">${esc(m.a)}</div></div>
       </div>
@@ -2000,6 +2215,20 @@ function renderBonus() {
   const locked = nowMs() >= bonusDeadline;
   const dis = locked ? 'disabled' : '';
   const opts = (list, cur, ph) => `<option value="">${ph}</option>` + list.map(t => `<option value="${esc(t)}" ${cur === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+
+  if (locked) {   // kilitliyken devre dışı form yerine okunaklı özet
+    const A = actualScores.bonus || {};
+    const PTS = { champion: 40, leagueWinner: 25, topScorer: 20, topAssister: 20, fbStage: 20, gsStage: 20 };
+    const rows = BONUS_LABELS.map(([k, l]) => {
+      const mine = b[k], act = A[k];
+      const hit = act && mine && norm(act) === norm(mine);
+      const st = !act ? '<span class="bs-wait">bekleniyor</span>' : hit ? `<span class="bs-hit">+${PTS[k]} P</span>` : `<span class="bs-miss">0 P</span>`;
+      return `<div class="bs-row"><div class="bs-l">${l}<small>+${PTS[k]} P</small></div><div class="bs-v">${esc(mine || '—')}${act && !hit ? `<small>Doğrusu: ${esc(act)}</small>` : ''}</div>${st}</div>`;
+    }).join('');
+    const total = bonusPoints(b, A);
+    c.innerHTML = `<div class="ios-panel bonus-sum"><div class="bs-head"><span>🔒 Bonus tahminlerin</span><b>${total} P</b></div>${rows}</div>` + others;
+    return;
+  }
 
   c.innerHTML = (locked ? `<div class="locked-box">🔒 Bonus tahminleri kilitlenmiştir. Artık değişiklik yapılamaz.</div>` : '') + `<div class="ios-panel"><div id="bonusSaveLine" class="bonus-save-line"></div>
     <div class="bonus-row"><label>🏆 Şampiyon Kim Olur? (+40 P)</label><select ${dis} onchange="updateBonus('champion', this.value)">${opts(ALL_TEAMS, b.champion, 'Takım Seçin...')}</select></div>
@@ -2146,9 +2375,24 @@ function updateDuelSelects() {
   const opts = `<option value="">Oyuncu Seç</option>` + players.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   p1.innerHTML = opts; p2.innerHTML = opts;
   p1.value = v1 || activePlayer || ''; p2.value = v2;
-  if (!p2.value) { const o = players.find(p => p.id !== p1.value); if (o) p2.value = o.id; }
+  if (!p2.value) { const o = nearestRival(p1.value); if (o) p2.value = o; }
 }
 
+/** Düello için varsayılan rakip: genel sıralamada hemen önündeki oyuncu (lider isen ikinci). */
+function totalPointsOf(pid) {
+  const P = predictions[pid] || {};
+  let t = 0;
+  MATCHES.forEach(m => { if (hasScore(actualScores[m.id])) t += calculateMatchPoints(P[m.id], actualScores[m.id], m.g); });
+  return t + bonusPoints(P.bonus, actualScores.bonus);
+}
+function nearestRival(pid) {
+  const others = players.filter(p => p.id !== pid);
+  if (!others.length) return null;
+  if (!pid) return others[0].id;
+  const ranked = players.map(p => ({ id: p.id, t: totalPointsOf(p.id) })).sort((a, b) => b.t - a.t);
+  const i = ranked.findIndex(r => r.id === pid);
+  return (i > 0 ? ranked[i - 1] : ranked[1] || ranked[0]).id;
+}
 function renderDuel() {
   const p1 = document.getElementById('duelP1').value, p2 = document.getElementById('duelP2').value;
   const c = document.getElementById('duelContainer');
@@ -2480,10 +2724,11 @@ function renderLeaderboard() {
   lc.innerHTML = podium + `
     <div class="lb-table-wrap">
       <table class="lb-table">
-        <thead><tr><th>#</th><th>Katılımcı</th><th style="text-align:center;">TS</th><th style="text-align:center;">DT</th><th style="text-align:right;">Puan</th></tr></thead>
+        <thead><tr><th>#</th><th>Katılımcı</th><th style="text-align:center;" title="Tam skor">TS</th><th style="text-align:center;" title="Doğru taraf">DT</th><th style="text-align:right;">Puan</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-    </div>`;
+    </div>
+    <p class="lb-legend"><b>TS</b> tam skor bildiği maç sayısı (5 P) · <b>DT</b> kazananı ya da beraberliği bildiği maç sayısı (2 P, tam skorlar dahil). Eleme turlarında puanlar çarpanlıdır.</p>`;
 }
 
 function toggleAcc(id) {
