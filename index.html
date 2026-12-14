@@ -598,6 +598,12 @@ details.others[open] > summary::after{ content:"▴"; }
 .bs-miss{ background:rgba(255,255,255,.08); color:var(--silver); }
 .bs-wait{ color:var(--silver-dim); }
 .kr-seg{ margin-bottom:8px; }
+.as-row{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+.as-i{ width:20px; color:var(--silver-dim); }
+.as-row input, .as-row select{ min-height:44px; background:rgba(2,6,23,.5); border:1px solid var(--line); border-radius:10px; color:#fff; font:inherit; padding:0 8px; }
+.as-n{ flex:1.4; min-width:0; }
+.as-t{ flex:1; min-width:0; }
+.as-a{ width:56px; text-align:center; }
 .kr-row{ display:flex; align-items:center; gap:10px; padding:9px 6px; border-bottom:1px solid var(--line); border-radius:8px; }
 .kr-row:last-child{ border-bottom:0; }
 .kr-row.mine{ background:rgba(56,225,255,.08); }
@@ -761,6 +767,12 @@ body.booting .tab-content{ display:none !important; }
         <div class="bonus-row"><label>Fenerbahçe Nereye Kadar Gider?</label><select id="adminFbStage" onchange="updateAdminBonus('fbStage', this.value)"></select></div>
         <div class="bonus-row"><label>Galatasaray Nereye Kadar Gider?</label><select id="adminGsStage" onchange="updateAdminBonus('gsStage', this.value)"></select></div>
       </div>
+      <div class="ios-panel">
+        <h3 class="section-title">👟 Asist Krallığı (ilk 5)</h3>
+        <div class="viz-sub" style="margin:0 0 8px">Bonus ekranındaki asist tablosu buradan gelir. Arada bir güncelle; boş satırlar gösterilmez.</div>
+        <div id="adminAssists"></div>
+        <button class="btn-primary" id="saveAssistsBtn" onclick="saveAssists()" style="margin-top:10px">Asistleri kaydet</button>
+      </div>
       <div id="adminGroupFilter"></div>
       <div class="filter-bar" style="margin-bottom: 12px;">
         <select id="teamFilterAdmin" onchange="activeTeamFilterAdmin = this.value; renderAdminMatches();">
@@ -851,7 +863,7 @@ const TEAM_LOGOS = {
 
 /* ===================== DURUM ===================== */
 let TEAMS = {}, ALL_TEAMS = [], STAGES = [], GROUPS = [], MATCHES = [], SORTED = [], MATCH_BY_ID = {};
-let players = [], predictions = {}, actualScores = { bonus: {} }, dist = {}, predCounts = {}, scorers = null, krTab = 'g';
+let players = [], predictions = {}, actualScores = { bonus: {} }, dist = {}, predCounts = {}, scorers = null, assists = null, krTab = 'g', asDirty = false;
 let clockOffset = 0, bonusDeadline = 0, autoResults = null;
 
 let session = Object.assign(loadRemember(), loadStore('ucl_session', {}));   // oyuncuId -> şifre
@@ -1371,6 +1383,7 @@ function loadGlobal() {
     dist = d.dist || {};
     predCounts = d.predCounts || {};
     scorers = d.scorers || null;
+    assists = d.assists || null;
 
     MATCHES = d.matches;
     MATCH_BY_ID = {};
@@ -2306,26 +2319,29 @@ function renderBonus() {
 }
 
 /* ===================== GOL / ASİST KRALLIĞI ===================== */
-const hasAssists = () => !!(scorers && scorers.list.some(r => r.a !== null && r.a !== undefined));
+/* Gol listesi football-data.org'dan; asist listesi (ilk 5) yöneticinin elle girdiği */
+const hasAssists = () => !!(assists && assists.list.length);
+const hasGoals = () => !!(scorers && scorers.list.length);
 /** 'g' ya da 'a' sütununa göre sıralı liste, eşit olanlar aynı sırada */
 function kingTable(col) {
-  if (!scorers) return [];
-  const rows = scorers.list.filter(r => (r[col] || 0) > 0).slice().sort((x, y) => (y[col] || 0) - (x[col] || 0) || (col === 'g' ? (y.a || 0) - (x.a || 0) : (y.g || 0) - (x.g || 0)));
+  const src = col === 'a' ? assists : scorers;
+  if (!src) return [];
+  const rows = src.list.filter(r => (r[col] || 0) > 0).slice().sort((x, y) => (y[col] || 0) - (x[col] || 0));
   let rank = 0, prev = null;
   return rows.map((r, i) => { if (r[col] !== prev) { rank = i + 1; prev = r[col]; } return Object.assign({ rank: rank }, r); });
 }
 /** Bonus kartında: gol/asist kralı tahmininin şu anki durumu, ör. "9 gol · 1." */
 function liveKing(k, mine) {
-  if (!mine || !scorers || (k !== 'topScorer' && k !== 'topAssister')) return '';
+  if (!mine || (k !== 'topScorer' && k !== 'topAssister')) return '';
   const col = k === 'topScorer' ? 'g' : 'a';
-  if (col === 'a' && !hasAssists()) return '';
+  if (col === 'a' ? !hasAssists() : !hasGoals()) return '';
   const r = kingTable(col).find(x => samePerson(x.n, mine));
-  return r ? `${r[col]} ${col === 'g' ? 'gol' : 'asist'} · ${r.rank}.` : 'listede yok';
+  return r ? `${r[col]} ${col === 'g' ? 'gol' : 'asist'} · ${r.rank}.` : (col === 'a' ? 'ilk 5\'te değil' : 'listede yok');
 }
 function setKrTab(t) { krTab = t; renderBonus(); }
 function krallikHtml() {
-  if (!scorers || !scorers.list.length) return '';
-  const col = krTab === 'a' && hasAssists() ? 'a' : 'g';
+  if (!hasGoals() && !hasAssists()) return '';
+  const col = (krTab === 'a' && hasAssists()) || !hasGoals() ? 'a' : 'g';
   const rows = kingTable(col).slice(0, 10);
   const key = col === 'g' ? 'topScorer' : 'topAssister';
   const showPicks = nowMs() >= bonusDeadline;
@@ -2333,16 +2349,17 @@ function krallikHtml() {
     const v = ((predictions[p.id] || {}).bonus || {})[key];
     return (showPicks || p.id === activePlayer) && v && samePerson(n, v);
   });
-  const at = scorers.at ? new Date(scorers.at) : null;
+  const src = col === 'a' ? assists : scorers;
+  const at = src.at ? new Date(src.at) : null;
   const atTxt = at ? `${fmtDate(new Date(at.getTime() + 3 * 3600000).toISOString().slice(0, 10))} ${new Date(at.getTime() + 3 * 3600000).toISOString().slice(11, 16)}` : '';
   return `<div class="ios-panel kr-panel"><h3 class="section-title">📊 Krallık Yarışı</h3>
-    ${hasAssists() ? `<div class="seg kr-seg"><button class="${col === 'g' ? 'active' : ''}" onclick="setKrTab('g')">⚽ Gol</button><button class="${col === 'a' ? 'active' : ''}" onclick="setKrTab('a')">👟 Asist</button></div>` : ''}
+    ${hasAssists() && hasGoals() ? `<div class="seg kr-seg"><button class="${col === 'g' ? 'active' : ''}" onclick="setKrTab('g')">⚽ Gol</button><button class="${col === 'a' ? 'active' : ''}" onclick="setKrTab('a')">👟 Asist</button></div>` : ''}
     ${rows.length ? `<div class="kr-list">${rows.map(r => { const ps = pickers(r.n); return `<div class="kr-row ${ps.some(p => p.id === activePlayer) ? 'mine' : ''}">
       <span class="kr-rank">${r.rank}.</span>
       <span class="kr-name"><b lang="en">${esc(r.n)}</b><small>${TEAMS[r.t] ? flag(r.t) + ' ' : ''}<span lang="en">${esc(r.t)}</span>${col === 'g' && r.p ? ` · ${r.p} penaltı` : ''}</small></span>
       ${ps.length ? `<span class="kr-av" title="${esc(ps.map(p => p.name).join(', '))}">${ps.slice(0, 3).map(p => avatar(p, 22)).join('')}${ps.length > 3 ? `<i>+${ps.length - 3}</i>` : ''}</span>` : ''}
-      <span class="kr-val">${r[col]}</span></div>`; }).join('')}</div>` : '<div class="viz-sub">Henüz gol atılmadı.</div>'}
-    <div class="kr-foot">${showPicks ? 'Avatarlar: o oyuncuyu bonusta seçenler' : 'Senin seçimin vurgulanır'} · football-data.org${atTxt ? ' · ' + atTxt : ''}</div></div>`;
+      <span class="kr-val">${r[col]}</span></div>`; }).join('')}</div>` : `<div class="viz-sub">${col === 'g' ? 'Henüz gol atılmadı.' : 'Henüz asist girilmedi.'}</div>`}
+    <div class="kr-foot">${showPicks ? 'Avatarlar: o oyuncuyu bonusta seçenler' : 'Senin seçimin vurgulanır'} · ${col === 'g' ? 'football-data.org' : 'ilk 5, yönetici günceller'}${atTxt ? ' · ' + atTxt : ''}</div></div>`;
 }
 
 /** Bonus süresi dolunca herkesin bonus tahminleri (sunucu süre dolmadan göndermez) */
@@ -2425,6 +2442,7 @@ function renderAdmin() {
     `<div class="admin-player">${avatar(p, 30)}<span>${esc(p.name)}</span><button class="btn-mini" data-id="${esc(p.id)}" onclick="adminResetPin(this.dataset.id)">Şifre</button><button class="btn-mini" data-id="${esc(p.id)}" onclick="removePlayer(this.dataset.id, true)">Kaldır</button></div>`).join('') ||
     '<div class="empty-box" style="padding:10px">Oyuncu yok.</div>';
   renderAdminMatches();
+  renderAdminAssists();
   const ai = autoResults || {};
   const last = ai.last ? ai.last.replace(/^\S+ · /, '') : '';
   const lastAt = ai.last ? fmtShortDT(ai.last.split(' ')[0]) : '';
@@ -2435,6 +2453,31 @@ function renderAdmin() {
     : ai.on
     ? `<div class="auto-box on"><b>🤖 Sonuçlar otomatik geliyor</b><span>football-data.org'dan, maç bittikten yaklaşık 2 saat sonra. Elle girdiğin sonucun üzerine yazılmaz; yanlış bir sonucu aşağıdan düzeltebilirsin.</span>${last ? `<small>Son kontrol ${esc(lastAt)}: ${esc(last)}</small>` : ''}</div>`
     : `<div class="auto-box"><b>🤖 Otomatik sonuç kapalı</b><span>Apps Script'te FOOTBALL_DATA_KEY eklenip otomasyonKur çalıştırılınca sonuçlar kendiliğinden gelir.</span></div>`;
+}
+
+function renderAdminAssists() {
+  if (asDirty) return;   // yazılmakta olanı silme
+  const list = (assists && assists.list) || [];
+  const teamOpts = cur => '<option value="">Takım</option>' + ALL_TEAMS.map(t => `<option value="${esc(t)}" ${cur === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  document.getElementById('adminAssists').innerHTML = [0, 1, 2, 3, 4].map(i => { const r = list[i] || {}; return `<div class="as-row">
+    <span class="as-i">${i + 1}.</span>
+    <input type="text" class="as-n" maxlength="40" placeholder="Oyuncu adı" value="${esc(r.n || '')}" oninput="asDirty = true">
+    <select class="as-t" onchange="asDirty = true">${teamOpts(r.t || '')}</select>
+    <input type="number" class="as-a" inputmode="numeric" min="0" max="99" placeholder="0" value="${r.a || ''}" oninput="asDirty = true">
+  </div>`; }).join('');
+}
+function saveAssists() {
+  if (!adminPin) return;
+  const list = [...document.querySelectorAll('#adminAssists .as-row')].map(row => ({
+    n: row.querySelector('.as-n').value.trim(), t: row.querySelector('.as-t').value, a: Number(row.querySelector('.as-a').value) || 0
+  })).filter(r => r.n);
+  if (list.some(r => !r.a)) { toast('Her oyuncu için asist sayısı gir.'); return; }
+  const btn = document.getElementById('saveAssistsBtn'); btn.disabled = true;
+  call('adminSave', adminPin, { assists: list }).then(r => {
+    assists = list.length ? { at: new Date().toISOString(), list: list } : null;
+    asDirty = false; renderAdminAssists();
+    toast('Asist tablosu kaydedildi' + (r && r.receipt ? ' · ' + r.receipt : '') + '.');
+  }).catch(e => toast(e.message || 'Kaydedilemedi.')).finally(() => { btn.disabled = false; });
 }
 
 function updateAdminBonus(key, val) {
