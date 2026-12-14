@@ -315,6 +315,11 @@ details.others[open] > summary::after{ content:"▴"; }
 .unsaved-badge{ font-size:.75rem; color:var(--ios-orange); background:rgba(251,191,36,.12); padding:3px 8px; border-radius:999px; text-transform:none; border:1px solid rgba(251,191,36,.5); white-space:nowrap; }
 
 /* ---------- SAAT GRUBU ---------- */
+.leg-head{ display:flex; align-items:center; gap:10px; margin:22px 2px 2px; font-family:var(--display); font-size:1.05rem; letter-spacing:1.5px; text-transform:uppercase; color:#fff; }
+.leg-head i{ flex:1; height:1px; background:linear-gradient(90deg, var(--line-strong), transparent); }
+.leg-head small{ font-family:var(--body); font-size:.75rem; letter-spacing:0; text-transform:none; color:var(--silver-dim); }
+.leg-auto{ font-size:.8rem; color:var(--silver); background:rgba(56,225,255,.06); border:1px dashed rgba(56,225,255,.4); border-radius:10px; padding:10px; margin-bottom:10px; }
+.leg-auto b{ color:#fff; }
 .slot-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:18px 2px 8px; font-size:.8rem; color:var(--silver); }
 .slot-head b{ font-family:var(--display); font-size:1.05rem; color:#fff; letter-spacing:.5px; margin-right:4px; }
 .slot-right{ display:flex; align-items:center; gap:6px; }
@@ -1060,6 +1065,36 @@ function fmtDate(iso) {
   return p ? `${p[3]} ${MONTHS[+p[2] - 1]}` : (iso || '');
 }
 function byTime(a, b) { return (matchTime(a) || 0) - (matchTime(b) || 0) || a.id - b.id; }
+/** Rövanşlı turlarda "1. Maç" ↔ "Rövanş" eşleri (sunucudaki legPairs_ ile aynı kural) */
+let PAIRS_CACHE = null, PAIRS_SRC = null;
+function legPair(mid) {
+  if (PAIRS_SRC !== MATCHES) {
+    PAIRS_SRC = MATCHES; PAIRS_CACHE = {};
+    const groups = {};
+    MATCHES.forEach(m => { if (m.label === '1. Maç' || m.label === 'Rövanş') (groups[m.g] || (groups[m.g] = [])).push(m); });
+    Object.values(groups).forEach(l => {
+      const f = l.filter(m => m.label === '1. Maç').sort((a, b) => a.id - b.id), r = l.filter(m => m.label === 'Rövanş').sort((a, b) => a.id - b.id);
+      f.forEach((m, i) => { if (r[i]) { PAIRS_CACHE[m.id] = r[i].id; PAIRS_CACHE[r[i].id] = m.id; } });
+    });
+  }
+  return MATCH_BY_ID[PAIRS_CACHE[mid]] || null;
+}
+const LEG_ORDER = { '1. Maç': 0, 'Rövanş': 1 };
+const twoLegged = g => MATCHES.some(m => m.g === g && m.label === 'Rövanş');
+/** Eleme turunda önce 1. maçlar, sonra rövanşlar; her bölüm kendi içinde tarih sırasında */
+function legSort(a, b) { return (LEG_ORDER[a.label] ?? 2) - (LEG_ORDER[b.label] ?? 2) || byTime(a, b); }
+function legHeadHtml(label, n) {
+  return `<div class="leg-head"><span>${label === 'Rövanş' ? 'Rövanşlar' : '1. Maçlar'}</span><i></i><small>${n} maç</small></div>`;
+}
+/** Rövanş kartında ilk maçın skoru (yoksa senin tahminin) */
+function firstLegInfo(m, P) {
+  const f = legPair(m.id);
+  if (!f || m.label !== 'Rövanş' || !f.h) return '';
+  const ac = actualScores[f.id], pr = (P || {})[f.id];
+  if (hasScore(ac)) return `İlk maç: ${short(f.h)} ${ac.home}-${ac.away} ${short(f.a)}`;
+  if (hasScore(pr)) return `İlk maç tahminin: ${short(f.h)} ${pr.home}-${pr.away} ${short(f.a)}`;
+  return '';
+}
 function groupMatches(g) { return MATCHES.filter(m => m.g === g).sort(g.startsWith('Hafta') ? (a, b) => a.id - b.id : byTime); }   // lig: orijinal sıra, eleme: tarih sırası
 
 function side(h, a) { return h > a ? '1' : (h < a ? '2' : '0'); }
@@ -2160,14 +2195,17 @@ function renderMatches() {
     html += tablesFoldHtml(P);
   }
 
-  list = [...list].sort(byTime);
-  let prevSlot = null;
+  const legs = !activeTeamFilterPreds && twoLegged(activeGroupFilter);
+  list = [...list].sort(legs ? legSort : byTime);
+  let prevSlot = null, prevLeg = null;
   html += list.map(m => {
-    const slotKey = (m.dateISO || '') + ' ' + (m.t || '');
-    const head = slotKey !== prevSlot ? slotHeadHtml(list.filter(x => (x.dateISO || '') + ' ' + (x.t || '') === slotKey), P) : '';
+    const slotKey = (m.label && legs ? m.label : '') + '|' + (m.dateISO || '') + ' ' + (m.t || '');
+    let head = slotKey !== prevSlot ? slotHeadHtml(list.filter(x => (x.label && legs ? x.label : '') + '|' + (x.dateISO || '') + ' ' + (x.t || '') === slotKey), P) : '';
+    if (legs && m.label !== prevLeg) { head = legHeadHtml(m.label, list.filter(x => x.label === m.label).length) + head; prevLeg = m.label; }
     prevSlot = slotKey;
     if (!m.h || !m.a) {
-      return head + `<div class="match-card pending"><div class="match-meta" style="justify-content:center;">${esc(m.g)} ${esc(m.label || '')} • Takımlar bekleniyor</div></div>`;
+      const f = m.label === 'Rövanş' ? legPair(m.id) : null;
+      return head + `<div class="match-card pending"><div class="match-meta" style="justify-content:center;">${legs ? '' : esc(m.g + ' ' + (m.label || '')) + ' • '}${f && f.h ? 'İlk maç belli olunca' : 'Kura bekleniyor'}</div></div>`;
     }
     const pr = P[m.id] || { home: null, away: null };
     const ac = actualScores[m.id];
@@ -2189,7 +2227,8 @@ function renderMatches() {
     const post = (hasActual ? `<div class="result-strip"><span>Gerçek Skor: <b>${ac.home} - ${ac.away}</b></span><span>${distLine(m)}</span></div>` : '') +
       (locked ? othersHtml(m, ac) : '');
 
-    const metaTxt = [activeTeamFilterPreds || !m.g.startsWith('Hafta') ? m.g : '', m.label || ''].filter(Boolean).join(' · ');
+    const metaTxt = legs ? firstLegInfo(m, P) :
+      [activeTeamFilterPreds || !m.g.startsWith('Hafta') ? m.g : '', m.label || '', firstLegInfo(m, P)].filter(Boolean).join(' · ');
     return head + `<div class="match-card ${unsaved ? 'unsaved' : ''}" data-mid="${m.id}">
       ${metaTxt || badge ? `<div class="match-meta"><span>${esc(metaTxt)}</span>${badge}</div>` : ''}
       <div class="scoreboard">
@@ -2325,6 +2364,9 @@ function renderAdminMatches() {
   const c = document.getElementById('adminMatchesContainer');
   let list = groupMatches(activeAdminGroup);
   if (activeTeamFilterAdmin) list = list.filter(m => m.h === activeTeamFilterAdmin || m.a === activeTeamFilterAdmin);
+  const legs = !activeTeamFilterAdmin && twoLegged(activeAdminGroup);
+  if (legs) list = [...list].sort(legSort);
+  let prevLeg = null;
 
   let html = '';
   if (!activeTeamFilterAdmin && activeAdminGroup.startsWith('Hafta')) html += getUCLStandingsHtml(actualScores);
@@ -2334,10 +2376,14 @@ function renderAdminMatches() {
   html += list.map(m => {
     const ac = actualScores[m.id] || { home: null, away: null };
     const unsaved = adminDirty.scores[m.id] || adminDirty.teams[m.id] || adminDirty.meta[m.id];
-    const bracket = m.g.startsWith('Hafta') ? '' :
+    const head = legs && m.label !== prevLeg ? legHeadHtml(m.label, list.filter(x => x.label === m.label).length) : '';
+    prevLeg = m.label;
+    const first = m.label === 'Rövanş' ? legPair(m.id) : null;
+    const bracket = m.g.startsWith('Hafta') ? '' : first ?
+      `<div class="leg-auto">↩︎ Takımlar 1. maçtan otomatik (saha ters): <b>${esc(first.a || '?')}</b> – <b>${esc(first.h || '?')}</b></div>` :
       `<div style="display:flex; gap:8px; justify-content:center; margin-bottom:10px; background:rgba(0,240,255,0.06); padding:8px; border-radius:10px; border:0.5px solid var(--ucl-cyan);">${teamSel(m, 'h', 'Ev Sahibi...')}<span style="color:white; align-self:center;">VS</span>${teamSel(m, 'a', 'Deplasman...')}</div>`;
 
-    return `<div class="ios-panel" style="padding:16px; margin-bottom:12px; text-align:center; ${unsaved ? 'border-color:var(--ios-orange);' : ''}">
+    return head + `<div class="ios-panel" style="padding:16px; margin-bottom:12px; text-align:center; ${unsaved ? 'border-color:var(--ios-orange);' : ''}">
       <div class="match-meta" style="justify-content:center; margin-bottom:6px;"><span>${esc(m.g)} ${esc(m.label || '')} • ${fmtDate(m.dateISO)} ${esc(m.t)}</span>${unsaved ? '<span class="unsaved-badge">Kaydedilmedi</span>' : ''}</div>
       <div style="display:flex; gap:8px; justify-content:center; margin-bottom:8px; align-items:center;">
         <span style="font-size:0.75rem; color:var(--ios-gray);">Tarih:</span> <input class="admin-input-small" type="date" value="${esc(m.dateISO || '')}" onchange="updateAdminDate(${m.id}, this.value)">
@@ -2363,6 +2409,8 @@ function updateAdminBracketTeam(mid, sideKey, val) {
   if (!m) return;
   m[sideKey] = val;
   adminDirty.teams[mid] = true;
+  const r = m.label === '1. Maç' ? legPair(mid) : null;   // rövanşa ters sahayla
+  if (r) { r.h = m.a; r.a = m.h; adminDirty.teams[r.id] = true; }
   refreshStatus(); renderAdminMatches();
 }
 function updateAdminDate(mid, val) {
