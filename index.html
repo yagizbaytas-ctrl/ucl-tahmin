@@ -592,6 +592,10 @@ details.others[open] > summary::after{ content:"▴"; }
 .bs-hit{ background:var(--ucl-cyan); color:var(--navy-900); font-weight:800; }
 .bs-miss{ background:rgba(255,255,255,.08); color:var(--silver); }
 .bs-wait{ color:var(--silver-dim); }
+.auto-box{ display:flex; flex-direction:column; gap:4px; border:1px solid var(--line-strong); background:rgba(255,255,255,.04); border-radius:14px; padding:12px 14px; margin-bottom:12px; font-size:.82rem; color:var(--silver); line-height:1.45; }
+.auto-box.on{ border-color:rgba(52,211,153,.45); background:rgba(52,211,153,.06); }
+.auto-box b{ color:#fff; font-weight:700; }
+.auto-box small{ font-size:.75rem; color:var(--silver-dim); overflow-wrap:anywhere; }
 .lb-legend{ font-size:.78rem; color:var(--silver-dim); line-height:1.5; margin:10px 4px 0; }
 .lb-legend b{ color:var(--silver); }
 .locked-box{ background:rgba(255,255,255,.05); border:1px solid var(--line-strong); padding:10px; border-radius:12px; color:var(--silver); margin-bottom:12px; text-align:center; font-size:.85rem; font-weight:600; }
@@ -724,6 +728,7 @@ body.booting .tab-content{ display:none !important; }
     <div id="adminArea" style="display:none;">
       <div class="admin-hint" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px">
         <span>🔐 Yönetici olarak giriş yaptın.</span><button class="btn-mini" onclick="adminLogout()">Yönetici çıkışı</button></div>
+      <div id="autoInfo"></div>
       <div class="ios-panel" style="border-color: rgba(255, 69, 58, 0.4);">
         <h3 class="section-title">Oyuncular</h3>
         <div id="adminPlayers"></div>
@@ -828,7 +833,7 @@ const TEAM_LOGOS = {
 /* ===================== DURUM ===================== */
 let TEAMS = {}, ALL_TEAMS = [], STAGES = [], GROUPS = [], MATCHES = [], SORTED = [], MATCH_BY_ID = {};
 let players = [], predictions = {}, actualScores = { bonus: {} }, dist = {}, predCounts = {};
-let clockOffset = 0, bonusDeadline = 0;
+let clockOffset = 0, bonusDeadline = 0, autoResults = null;
 
 let session = Object.assign(loadRemember(), loadStore('ucl_session', {}));   // oyuncuId -> şifre
 let activePlayer = null;
@@ -1312,6 +1317,7 @@ function loadGlobal() {
     ALL_TEAMS = Object.keys(TEAMS).sort((a, b) => a.localeCompare(b, 'tr'));
     clockOffset = d.serverNow - Date.now();
     bonusDeadline = d.bonusDeadline;
+    autoResults = d.autoResults || null;
     players = d.players || [];
     dist = d.dist || {};
     predCounts = d.predCounts || {};
@@ -2296,6 +2302,12 @@ function renderAdmin() {
     `<div class="admin-player">${avatar(p, 30)}<span>${esc(p.name)}</span><button class="btn-mini" data-id="${esc(p.id)}" onclick="removePlayer(this.dataset.id, true)">Kaldır</button></div>`).join('') ||
     '<div class="empty-box" style="padding:10px">Oyuncu yok.</div>';
   renderAdminMatches();
+  const ai = autoResults || {};
+  const last = ai.last ? ai.last.replace(/^\S+ · /, '') : '';
+  const lastAt = ai.last ? fmtShortDT(ai.last.split(' ')[0]) : '';
+  document.getElementById('autoInfo').innerHTML = ai.on
+    ? `<div class="auto-box on"><b>🤖 Sonuçlar otomatik geliyor</b><span>football-data.org'dan, maç bittikten yaklaşık 2 saat sonra. Elle girdiğin sonucun üzerine yazılmaz; yanlış bir sonucu aşağıdan düzeltebilirsin.</span>${last ? `<small>Son kontrol ${esc(lastAt)}: ${esc(last)}</small>` : ''}</div>`
+    : `<div class="auto-box"><b>🤖 Otomatik sonuç kapalı</b><span>Apps Script'te FOOTBALL_DATA_KEY eklenip otomasyonKur çalıştırılınca sonuçlar kendiliğinden gelir.</span></div>`;
 }
 
 function updateAdminBonus(key, val) {
